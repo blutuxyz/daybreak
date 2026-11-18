@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** One folder of the message box while it is loaded, shown or failed. */
+/** A list read longer ago than this is read again when its page opens. */
+private const val STALE_MS = 60_000L
+
 data class MailListState(
     val loading: Boolean = true,
     val mails: List<UntisMail> = emptyList(),
@@ -89,6 +92,8 @@ class MessagesViewModel(
     private val _state = MutableStateFlow(MessagesUiState())
     val state: StateFlow<MessagesUiState> = _state.asStateFlow()
 
+    private var loadedAt = 0L
+
     init {
         load(MailFolder.INBOX)
     }
@@ -98,16 +103,25 @@ class MessagesViewModel(
         if (_state.value.lists[folder] == null) load(folder)
     }
 
-    /** Reads a folder again. */
+    /** Reads the open folder again when the page is opened after a while: this view model outlives the page. */
+    fun refreshIfStale(now: Long = System.currentTimeMillis()) {
+        if (now - loadedAt >= STALE_MS) load()
+    }
+
+    /** Reads a folder again. A folder that already shows mails keeps them while it reads (no spinner over the list). */
     fun load(folder: MailFolder = _state.value.folder) {
-        _state.update { it.copy(lists = it.lists + (folder to MailListState(loading = true))) }
+        loadedAt = System.currentTimeMillis()
+        if (_state.value.lists[folder]?.mails.isNullOrEmpty()) {
+            _state.update { it.copy(lists = it.lists + (folder to MailListState(loading = true))) }
+        }
         viewModelScope.launch {
             val result = try {
                 MailListState(loading = false, mails = schoolData.mails(folder))
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                MailListState(loading = false, error = error)
+                // A failed refresh does not throw away the mails already on screen.
+                _state.value.lists[folder]?.takeIf { it.mails.isNotEmpty() } ?: MailListState(loading = false, error = error)
             }
             _state.update { it.copy(lists = it.lists + (folder to result)) }
         }

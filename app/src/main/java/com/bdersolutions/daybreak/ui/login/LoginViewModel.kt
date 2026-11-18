@@ -225,6 +225,8 @@ class LoginViewModel(
             try {
                 val result = api.loginWithSecret(server, school, username, secret)
                 handleLogin(result)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
             } catch (error: Throwable) {
                 handleError(error)
             } finally {
@@ -246,6 +248,8 @@ class LoginViewModel(
             try {
                 val result = api.loginWithPassword(server, school, username, password, secondFactor)
                 handleLogin(result)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
             } catch (error: Throwable) {
                 handleError(error)
             } finally {

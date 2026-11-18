@@ -70,6 +70,8 @@ class DebugViewModel(
                     )
                 }
                 ProbeUiState.Done(results)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
             } catch (error: Exception) {
                 ProbeUiState.Failed(error.message ?: error::class.java.simpleName)
             }

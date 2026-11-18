@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.messages
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.FilterChip
 import com.bdersolutions.daybreak.ui.components.TextButton
@@ -261,10 +264,12 @@ private fun counterpart(mail: UntisMail, folder: MailFolder): String {
 @Composable
 private fun MailCard(mail: UntisMail, folder: MailFolder, locale: Locale, onClick: () -> Unit) {
     val unread = !mail.read
+    val unreadLabel = stringResource(R.string.messages_unread)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        // The blue dot is only visual: TalkBack hears "Unread" as the state of the card.
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).semantics { if (unread) stateDescription = unreadLabel },
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -589,13 +594,13 @@ private fun AttachmentRow(file: UntisAttachment, loading: Boolean, onClick: () -
 /** Today shows the time, this year the day and month, older messages the full date. */
 private fun shortTime(time: LocalDateTime, locale: Locale): String {
     val today = LocalDate.now()
-    val pattern = when {
-        time.toLocalDate() == today -> "HH:mm"
-        time.year == today.year -> "d. MMM"
-        else -> "dd.MM.yyyy"
+    val skeleton = when {
+        time.toLocalDate() == today -> "Hm"
+        time.year == today.year -> "MMMd"
+        else -> "yMMdd"
     }
-    return DateTimeFormatter.ofPattern(pattern, locale).format(time)
+    return localizedDate(skeleton, locale).format(time)
 }
 
 private fun longTime(time: LocalDateTime, locale: Locale): String =
-    DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy · HH:mm", locale).format(time)
+    localizedDate("EEEEMMMMdyHm", locale).format(time)

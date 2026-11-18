@@ -57,6 +57,7 @@ import com.bdersolutions.daybreak.data.haptics.HapticEvent
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.motionAnimationsEnabled
+import androidx.activity.compose.BackHandler
 import com.bdersolutions.daybreak.ui.haptics.LocalHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -126,6 +127,8 @@ fun DawnIntroOverlay(
             then()
         }
     }
+    // Back is "Later": without this it would close the page under the overlay, or the app, and never mark the intro as shown.
+    BackHandler { close(onLater) }
 
     Box(
         modifier = modifier

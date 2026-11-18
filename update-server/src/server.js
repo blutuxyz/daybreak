@@ -10,6 +10,7 @@ import { MAX_SYNC_BYTES, PLANS, effectivePlan } from './accounts.js';
 import { parseUntil, renderAccounts } from './admin-accounts.js';
 import { handleStripeEvent, verifyStripeSignature } from './billing.js';
 import { legalAnswer, loadLegalTexts } from './legal.js';
+import { PPTX_MIME, buildPptx, parseSlidesRequest, slidesFileName } from './slides.js';
 import { renderSubscribe } from './subscribe-page.js';
 import { MESSAGE_NOTICES, playStoreMessage, renderPreviewPage } from './admin-messages.js';
 import { IMAGE_ID, MAX_IMAGE_BYTES, MessageImageStore, parseSingleFile } from './message-images.js';
@@ -53,6 +54,7 @@ import { isSafeTag } from './version.js';
  *   GET  /v1/assistant/models  the models the app may offer (404 while the assistant is off)
  *   POST /v1/assistant      the in-app assistant through OpenRouter: the chat in, the answer out as
  *                           server-sent events (needs OPENROUTER_API_KEY; assistant.js)
+ *   POST /v1/slides         a PowerPoint (.pptx) built from the deck the assistant wrote (slides.js); nothing is stored
  *   GET  /admin/assistant/logs/:id  one logged assistant request, behind ADMIN_TOKEN
  */
 export function buildServer({
@@ -89,6 +91,7 @@ export function buildServer({
     }
     done(null, fields);
   });
+  const slidesLimiter = new RateLimiter({ limit: 20, windowMs: 60_000, now });
   const statusLimiter = new RateLimiter({ limit: 30, windowMs: 60_000, now });
   // Limits per IP address, set on the admin page (they apply at once, without a restart).
   const limits = () => assistantStore?.currentSettings() ?? DEFAULT_SETTINGS;
@@ -650,6 +653,31 @@ export function buildServer({
     if (parsed.error) return reply.code(400).send({ error: parsed.error });
     const title = await assistant.title({ request: parsed.value, installId, ...(await assistantCaller(request)) });
     return title ? { title } : reply.code(204).send();
+  });
+
+  /**
+   * The PowerPoint for a deck the assistant wrote: { title, subtitle?, theme?, slides: [{ title, bullets?, notes?, layout? }] }
+   * in, the .pptx out. Built in memory and never stored; the slide text is not logged.
+   */
+  app.post('/v1/slides', { bodyLimit: 262_144, logLevel: 'warn' }, async (request, reply) => {
+    if (!assistant?.configured) return reply.code(404).send({ error: 'not_found' });
+    reply.header('Cache-Control', 'no-store');
+    if (!slidesLimiter.allow(request.ip)) return reply.code(429).header('Retry-After', '60').send({ error: 'too_many_requests' });
+    const installId = String(request.headers['x-daybreak-install'] ?? '');
+    if (!/^[A-Za-z0-9-]{16,64}$/.test(installId)) return reply.code(400).send({ error: 'no_install_id' });
+    const parsed = parseSlidesRequest(request.body);
+    if (parsed.error) return reply.code(400).send({ error: parsed.error });
+    try {
+      const file = await buildPptx(parsed.value);
+      return reply
+        .header('Content-Type', PPTX_MIME)
+        .header('Content-Disposition', `attachment; filename="${slidesFileName(parsed.value.title)}"`)
+        .header('X-Content-Type-Options', 'nosniff')
+        .send(file);
+    } catch (error) {
+      request.log.error({ err: error.message }, 'slides failed');
+      return reply.code(500).send({ error: 'slides_failed' });
+    }
   });
 
   /**

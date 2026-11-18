@@ -28,18 +28,22 @@ internal fun Modifier.pinchToZoom(
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             var zoomed = false
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.changes.count { it.pressed } >= 2) {
-                    val factor = event.calculateZoom()
-                    if (factor != 1f && factor.isFinite()) {
-                        zoomed = true
-                        currentOnZoom(factor)
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.changes.count { it.pressed } >= 2) {
+                        val factor = event.calculateZoom()
+                        if (factor != 1f && factor.isFinite()) {
+                            zoomed = true
+                            currentOnZoom(factor)
+                        }
+                        event.changes.forEach { if (it.positionChanged()) it.consume() }
                     }
-                    event.changes.forEach { if (it.positionChanged()) it.consume() }
-                }
-            } while (event.changes.any { it.pressed })
-            if (zoomed) currentOnEnd()
+                } while (event.changes.any { it.pressed })
+            } finally {
+                // Also when the gesture is cancelled (the screen left, a parent took over): the zoom is saved.
+                if (zoomed) currentOnEnd()
+            }
         }
     }
 }

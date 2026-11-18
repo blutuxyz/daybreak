@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -101,7 +102,9 @@ fun <T : Any> PushHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationX = -width * BASE_SHIFT * progress.value },
+                .graphicsLayer { translationX = -width * BASE_SHIFT * progress.value }
+                // The page on top owns focus and TalkBack while it is shown.
+                .then(if (shown != null) Modifier.clearAndSetSemantics { } else Modifier),
         ) {
             base()
         }

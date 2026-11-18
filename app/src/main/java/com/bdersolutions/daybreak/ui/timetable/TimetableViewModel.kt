@@ -112,13 +112,33 @@ class TimetableViewModel(
 
     private val requestsInFlight = mutableSetOf<LocalDate>()
 
+    private val _directoryFailed = MutableStateFlow(false)
+
+    /** The list of classes, teachers and rooms could not be loaded; the picker then shows a retry. */
+    val directoryFailed: StateFlow<Boolean> = _directoryFailed.asStateFlow()
+
+    private var directoryJob: kotlinx.coroutines.Job? = null
+
     init {
         viewModelScope.launch {
             syncScheduler.schedule(settingsRepository.current())
         }
         ensureWeek(LocalDate.now(), force = false)
-        viewModelScope.launch {
-            runCatching { schoolData.loadDirectory() }
+        loadDirectory()
+    }
+
+    /** Loads the classes, teachers and rooms (again). Does nothing while a load is running or once the list is there. */
+    fun loadDirectory() {
+        if (directoryJob?.isActive == true || schoolData.directory.value != null) return
+        _directoryFailed.value = false
+        directoryJob = viewModelScope.launch {
+            try {
+                schoolData.loadDirectory()
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _directoryFailed.value = true
+            }
         }
     }
 
@@ -179,6 +199,8 @@ class TimetableViewModel(
                 if (force && failure != null) {
                     _events.tryEmit(failure)
                 }
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
             } catch (error: Throwable) {
                 if (force) _events.tryEmit(error)
             } finally {
@@ -213,13 +235,16 @@ class TimetableViewModel(
         return try {
             val lessons = schoolData.elementWeek(target.element, week)
             elementWeeks.update { it + (key to CachedWeek(week, lessons, System.currentTimeMillis())) }
-            elementError.value = null
+            if (_target.value == target) elementError.value = null
             true
         } catch (error: kotlinx.coroutines.CancellationException) {
             throw error
         } catch (error: Throwable) {
-            elementError.value = error
-            _events.tryEmit(error)
+            // A slow answer for the class or teacher the student already left must not show an error on the new one.
+            if (_target.value == target) {
+                elementError.value = error
+                _events.tryEmit(error)
+            }
             false
         } finally {
             elementRequests -= key
@@ -229,15 +254,17 @@ class TimetableViewModel(
 
     private fun refreshOwn(date: LocalDate) {
         viewModelScope.launch {
-            val result: RefreshResult? = runCatching {
+            val result: RefreshResult? = try {
                 repository.refreshWeeks(
                     listOf(
                         repository.weekStartFor(date),
                         repository.weekStartFor(date).plusWeeks(1),
                     ),
                 )
-            }.getOrElse {
-                _events.tryEmit(it)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _events.tryEmit(error)
                 null
             }
             if (result?.successCount ?: 0 > 0) {

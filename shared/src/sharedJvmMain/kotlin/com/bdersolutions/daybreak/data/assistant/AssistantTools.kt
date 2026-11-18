@@ -138,6 +138,7 @@ class AssistantToolRunner(
             "show_exams" -> showExams(args)
             "show_absences" -> showAbsences()
             "show_website" -> showWebsite(args)
+            "create_slides" -> createSlides(args)
             "get_settings" -> getSettings()
             "change_settings" -> changeSettings(call, args)
             else -> ToolOutcome.Result("Unknown tool ${call.name}.")
@@ -302,6 +303,16 @@ class AssistantToolRunner(
         return ToolOutcome.Card(
             WebsiteCard(title, html),
             "Shown to the student as a website card, which opens a preview and the code. Do not repeat the code. Say in one or two short sentences what the page does.",
+        )
+    }
+
+    /** A PowerPoint the model wrote, shown as a card with Open and Share. The file is built later, on demand. */
+    private fun createSlides(args: JsonObject): ToolOutcome = when (val parsed = Slides.parse(args)) {
+        is Slides.Parsed.Problem -> ToolOutcome.Result(parsed.message)
+        is Slides.Parsed.Deck -> ToolOutcome.Card(
+            parsed.card,
+            "Shown to the student as a PowerPoint card (${parsed.card.pageCount} slides, with a title slide added) that they can open or share. " +
+                "Do not repeat the slides. Say in one or two short sentences what the presentation covers.",
         )
     }
 

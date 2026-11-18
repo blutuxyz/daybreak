@@ -47,7 +47,9 @@ import com.bdersolutions.daybreak.data.update.UpdateManager
 import com.bdersolutions.daybreak.data.update.UpdateScheduler
 import com.bdersolutions.daybreak.data.update.UpdateState
 import com.bdersolutions.daybreak.widget.WidgetUpdater
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -84,6 +86,8 @@ class SettingsViewModel(
     private val reminderScheduler: ReminderScheduler,
     private val reminderNotifier: ReminderNotificationManager,
     private val serverNotices: ServerNotices,
+    /** `cache/shared/`: what the app handed to other apps (timetable picture, calendar file, presentations). */
+    private val sharedCacheDir: java.io.File,
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = settingsRepository.settings
     val session: StateFlow<DaybreakSession?> = sessionStore.session
@@ -323,13 +327,17 @@ class SettingsViewModel(
     }
 
     fun syncNow() {
+        // A second tap while the first sync still runs would start a second fetch.
+        if (syncStatus.value.isLoading) return
         viewModelScope.launch {
             val today = LocalDate.now()
             val thisWeek = repository.weekStartFor(today)
-            val result = runCatching {
+            val result = try {
                 repository.refreshWeeks(listOf(thisWeek, thisWeek.plusWeeks(1)))
-            }.getOrElse {
-                _events.tryEmit(it)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _events.tryEmit(error)
                 return@launch
             }
             if (result.successCount > 0) {
@@ -350,13 +358,16 @@ class SettingsViewModel(
         sessionStore.clear()
         settingsRepository.clearAbsenceCategories()
         settingsRepository.clearFavoriteTargets()
+        // The screen leaves with the session, which clears this view model: the clean-up must not be cancelled with it.
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            withContext(NonCancellable + Dispatchers.IO) {
                 repository.clear()
                 absenceLessonHistory.clear()
                 schoolData.clear()
                 rawLogStore.clear()
                 chatStore.clear()
+                // The shared timetable picture and calendar file, and the presentations Dawn made.
+                sharedCacheDir.deleteRecursively()
                 widgetUpdater.update()
             }
         }
@@ -385,6 +396,7 @@ class SettingsViewModel(
                 reminderScheduler = container.reminderScheduler,
                 reminderNotifier = container.reminderNotifier,
                 serverNotices = container.serverNotices,
+                sharedCacheDir = container.sharedCacheDir,
             ) as T
         }
     }

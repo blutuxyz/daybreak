@@ -1,6 +1,8 @@
 package com.bdersolutions.daybreak.ui.tutorial
 
 import com.bdersolutions.daybreak.ui.components.TextButton
+import com.bdersolutions.daybreak.data.account.Entitlement
+import com.bdersolutions.daybreak.ui.account.LockedArea
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.IconButton
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -1349,8 +1351,7 @@ private fun MoreScene(registry: SpotRegistry, onTutorial: () -> Unit) {
                 stringResource(R.string.settings_tutorial),
                 modifier = Modifier
                     .spot(Target.TUTORIAL_ROW, registry)
-                    .clickable(onClick = onTutorial)
-                    .semantics { contentDescription = "tutorial" },
+                    .clickable(onClick = onTutorial),
             )
         }
     }
@@ -1418,6 +1419,7 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
         ChoiceSection(stringResource(R.string.tutorial_section_theme)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeChoice.entries.forEach { choice ->
+                    val tile: @Composable (Modifier) -> Unit = { tileModifier ->
                     ChoiceTile(
                         label = when (choice) {
                             ThemeChoice.SYSTEM -> themeLabel(ThemeMode.SYSTEM)
@@ -1427,7 +1429,7 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
                         },
                         selected = theme == choice,
                         aspectRatio = 0.7f,
-                        modifier = Modifier.weight(1f),
+                        modifier = tileModifier,
                         onClick = {
                             haptics.perform(HapticEvent.SELECT)
                             settingsRepository.setThemeMode(
@@ -1452,6 +1454,13 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
                                 }
                             }
                         }
+                    }
+                    }
+                    // AMOLED black belongs to Pro: without it the choice would show as selected and then be put back.
+                    if (choice == ThemeChoice.AMOLED) {
+                        LockedArea(Entitlement.AMOLED, modifier = Modifier.weight(1f)) { tile(Modifier.fillMaxWidth()) }
+                    } else {
+                        tile(Modifier.weight(1f))
                     }
                 }
             }
@@ -1480,17 +1489,21 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
                 }
                 AccentColor.entries.forEach { accent ->
                     val (seed, onSeed) = accentSwatchColors(accent, dark = MaterialTheme.colorScheme.surface.isDark())
-                    ColorDot(
-                        brush = androidx.compose.ui.graphics.SolidColor(seed),
-                        check = onSeed,
-                        label = accentLabel(accent),
-                        selected = (!settings.dynamicColor || !dynamicAvailable) && settings.accent == accent,
-                        onClick = {
-                            haptics.perform(HapticEvent.SELECT)
-                            settingsRepository.setDynamicColor(false)
-                            settingsRepository.setAccent(accent)
-                        },
-                    )
+                    // The accent palettes belong to Pro; the free colour stays unlocked (the app clamps the rest to it).
+                    val dot: @Composable () -> Unit = {
+                        ColorDot(
+                            brush = androidx.compose.ui.graphics.SolidColor(seed),
+                            check = onSeed,
+                            label = accentLabel(accent),
+                            selected = (!settings.dynamicColor || !dynamicAvailable) && settings.accent == accent,
+                            onClick = {
+                                haptics.perform(HapticEvent.SELECT)
+                                settingsRepository.setDynamicColor(false)
+                                settingsRepository.setAccent(accent)
+                            },
+                        )
+                    }
+                    if (accent == AccentColor.OCEAN) dot() else LockedArea(Entitlement.ACCENT_PALETTES) { dot() }
                 }
             }
         }

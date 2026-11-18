@@ -22,6 +22,8 @@ import com.bdersolutions.daybreak.data.assistant.ChatStore
 import com.bdersolutions.daybreak.data.assistant.ChatSummary
 import com.bdersolutions.daybreak.data.assistant.SavedChat
 import com.bdersolutions.daybreak.data.assistant.SavedDraft
+import com.bdersolutions.daybreak.data.assistant.SlidesCard
+import com.bdersolutions.daybreak.data.assistant.SlidesResult
 import com.bdersolutions.daybreak.data.assistant.TitleSource
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -69,7 +71,10 @@ internal const val WEBSITE_TOOL = "show_website"
  * A website whose code is still being written: the arguments so far, for the card's "Generating code" and the
  * code view. Gone when the answer's tools run, and the finished website is a card then.
  */
-data class LiveWebsite(val messageId: Long, val callId: String, val arguments: String)
+data class LiveWebsite(val messageId: Long, val callId: String, val arguments: String, val tool: String = WEBSITE_TOOL)
+
+/** The tool that makes a presentation. Its arguments are read while the model writes them, for the card's name. */
+internal const val SLIDES_TOOL = "create_slides"
 
 /** What the chat shows. */
 data class AssistantUiState(
@@ -200,6 +205,10 @@ class AssistantViewModel(
 
     val available: Boolean get() = api != null
 
+    /** The .pptx of a slides card, made by the server when the student taps Open or Share. */
+    suspend fun buildSlides(card: SlidesCard): SlidesResult =
+        api?.slides(card) ?: SlidesResult.Failed(AssistantFailure.UNAVAILABLE)
+
     private var nextId = 1L
 
     /** The chat as last written (or as read when it was opened), to tell a real change from just opening it. */
@@ -207,14 +216,24 @@ class AssistantViewModel(
     private var answerJob: Job? = null
     private var draftDecision: CompletableDeferred<Boolean>? = null
 
-    // Homework is not in the timetable cache. It is asked for once, and a failure leaves it out.
-    private val homework: Deferred<List<UntisHomework>> = viewModelScope.async {
+    // Homework is not in the timetable cache. It is asked for when the chat page opens and again for every new or
+    // reopened chat, so a failure or an old answer does not stay for the whole session; a failure leaves it out.
+    private fun loadHomework(): Deferred<List<UntisHomework>> = viewModelScope.async {
         val today = LocalDate.now()
-        runCatching { schoolData.homework(today.minusDays(1), today.plusDays(HOMEWORK_DAYS)) }.getOrDefault(emptyList())
+        try {
+            schoolData.homework(today.minusDays(1), today.plusDays(HOMEWORK_DAYS))
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            emptyList()
+        }
     }
 
-    // The school year's absences, asked for once like the homework; null when they could not be loaded.
-    private val absences: Deferred<List<UntisAbsence>?> = viewModelScope.async { data.absences() }
+    // The school year's absences, asked for like the homework; null when they could not be loaded.
+    private fun loadAbsences(): Deferred<List<UntisAbsence>?> = viewModelScope.async { data.absences() }
+
+    private var homework: Deferred<List<UntisHomework>> = loadHomework()
+    private var absences: Deferred<List<UntisAbsence>?> = loadAbsences()
 
     init {
         viewModelScope.launch { loadModels() }
@@ -275,6 +294,8 @@ class AssistantViewModel(
     /** Opens a saved chat to read or continue. A draft that was never answered stays unsent. */
     fun openChat(id: Long) {
         stop()
+        homework = loadHomework()
+        absences = loadAbsences()
         viewModelScope.launch {
             val chat = chatStore.open(id) ?: return@launch
             nextId = (chat.messages.maxOfOrNull { it.id } ?: 0L) + 1
@@ -473,7 +494,8 @@ class AssistantViewModel(
                 is AssistantEvent.ToolDelta -> {
                     if (event.name.isNotBlank()) liveNames[event.index] = event.name
                     if (event.id.isNotBlank()) liveIds[event.index] = event.id
-                    if (liveNames[event.index] == WEBSITE_TOOL) {
+                    val liveTool = liveNames[event.index]
+                    if (liveTool == WEBSITE_TOOL || liveTool == SLIDES_TOOL) {
                         val arguments = liveArgs.getOrPut(event.index) { StringBuilder() }.append(event.delta)
                         // The code comes in many small pieces; the screen gets a fresh copy about eight times a second.
                         val now = System.nanoTime()
@@ -486,7 +508,7 @@ class AssistantViewModel(
                                     messages = current.messages.upsert(answerId) { it },
                                     waiting = false,
                                     streamingId = answerId,
-                                    live = LiveWebsite(answerId, callId, snapshot),
+                                    live = LiveWebsite(answerId, callId, snapshot, liveTool),
                                 )
                             }
                         }
@@ -581,6 +603,8 @@ class AssistantViewModel(
 
     fun clear() {
         stop()
+        homework = loadHomework()
+        absences = loadAbsences()
         _state.update {
             AssistantUiState(models = it.models, selectedModel = it.selectedModel, selectedEffort = it.selectedEffort, history = it.history)
         }

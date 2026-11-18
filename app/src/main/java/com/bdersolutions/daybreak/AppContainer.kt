@@ -69,6 +69,9 @@ import kotlinx.coroutines.launch
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
+    /** `cache/shared/`: files the app hands to other apps (timetable picture, calendar file, presentations). */
+    val sharedCacheDir: java.io.File get() = java.io.File(appContext.cacheDir, "shared")
+
     private fun preferences(name: String) =
         SharedPreferencesStore(appContext.getSharedPreferences(name, Context.MODE_PRIVATE))
 

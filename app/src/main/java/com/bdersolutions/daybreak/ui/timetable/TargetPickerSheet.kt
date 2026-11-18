@@ -3,6 +3,7 @@ package com.bdersolutions.daybreak.ui.timetable
 import com.bdersolutions.daybreak.ui.components.pressTint
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.IconButton
+import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -131,7 +132,12 @@ fun TargetPickerSheet(
     onRemoveFavorite: (key: String) -> Unit,
     onReorderFavorites: (keys: List<String>) -> Unit,
     onDismiss: () -> Unit,
+    /** The list of classes, teachers and rooms could not be loaded; the sheet then offers to try again. */
+    directoryFailed: Boolean = false,
+    onRetryDirectory: () -> Unit = {},
 ) {
+    // Opening the sheet without the list asks for it again, so a failure from earlier is not final.
+    LaunchedEffect(Unit) { if (directory == null) onRetryDirectory() }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme
@@ -178,6 +184,8 @@ fun TargetPickerSheet(
             when (current) {
                 PickerPage.Pick -> PickContent(
                     directory = directory,
+                    directoryFailed = directoryFailed,
+                    onRetryDirectory = onRetryDirectory,
                     selected = selected,
                     favorites = favorites,
                     typeLabels = typeLabels,
@@ -206,6 +214,8 @@ fun TargetPickerSheet(
 @Composable
 private fun PickContent(
     directory: UntisDirectory?,
+    directoryFailed: Boolean,
+    onRetryDirectory: () -> Unit,
     selected: TimetableTarget,
     favorites: List<FavoriteTarget>,
     typeLabels: Map<ElementType, String>,
@@ -292,7 +302,20 @@ private fun PickContent(
                     .height(160.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                AnimatedContent(targetState = directoryFailed, label = "directoryState") { failed ->
+                    if (failed) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = stringResource(R.string.target_directory_failed),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = onRetryDirectory) { Text(stringResource(R.string.action_retry)) }
+                        }
+                    } else {
+                        CircularProgressIndicator()
+                    }
+                }
             }
             return@Column
         }

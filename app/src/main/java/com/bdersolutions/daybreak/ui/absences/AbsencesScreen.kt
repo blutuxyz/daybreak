@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.absences
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.FilterChip
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.IconButton
@@ -110,7 +111,7 @@ fun AbsencesScreen(
     val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val sinceText = remember(viewModel.schoolYearStart) {
-        viewModel.schoolYearStart.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
+        viewModel.schoolYearStart.format(localizedDate("yMMdd"))
     }
     var sheet by remember { mutableStateOf<CategorySheetRequest?>(null) }
     // Owned here: the list shows the selected card's absences, and deleting the visible category
@@ -418,7 +419,7 @@ internal fun AbsenceSummary(
     val latest = absences.maxByOrNull { it.start }
     val locale = Locale.getDefault()
     val latestText = remember(latest, locale) {
-        latest?.start?.format(DateTimeFormatter.ofPattern("EEE dd.MM. HH:mm", locale))
+        latest?.start?.format(localizedDate("EEEMdHm", locale))
     }
 
     Surface(
@@ -516,7 +517,7 @@ internal fun AbsenceSummary(
 @Composable
 private fun DateHeader(date: LocalDate, modifier: Modifier = Modifier) {
     val text = remember(date) {
-        date.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.", Locale.getDefault()))
+        date.format(localizedDate("EEEEMd"))
     }
     Text(
         text = text,
@@ -535,7 +536,7 @@ private fun absenceRange(absence: UntisAbsence): String {
     if (absence.start.toLocalDate() == absence.end.toLocalDate()) {
         return "${absence.start.format(time)} – ${absence.end.format(time)}"
     }
-    val day = DateTimeFormatter.ofPattern("EEE dd.MM.", Locale.getDefault())
+    val day = localizedDate("EEEMd")
     return "${absence.start.format(day)} ${absence.start.format(time)} – " +
         "${absence.end.format(day)} ${absence.end.format(time)}"
 }

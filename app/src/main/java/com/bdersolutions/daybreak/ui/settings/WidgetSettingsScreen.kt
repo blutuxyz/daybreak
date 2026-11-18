@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.FilledTonalButton
 import com.bdersolutions.daybreak.ui.components.Surface
 import android.appwidget.AppWidgetManager
@@ -323,7 +324,7 @@ private fun WidgetPreview(settings: AppSettings, lessons: List<UntisLesson>) {
         else -> null
     }
     val shownDay = plan.day.takeUnless { samples } ?: today
-    val dateText = remember(shownDay) { shownDay.format(DateTimeFormatter.ofPattern("EEEE, d. MMM")) }
+    val dateText = remember(shownDay) { shownDay.format(localizedDate("EEEEMMMd")) }
     val dayText = if (shownDay == today) dateText else stringResource(R.string.widget_next_school_day, dateText)
 
     // A soft gradient in the app's colours stands in for the wallpaper behind the widget.

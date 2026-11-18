@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.account
 
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -425,7 +427,8 @@ fun LockedArea(
     val plans = LocalPlans.current
     val haptics = LocalHaptics.current
     Box(modifier = modifier) {
-        Box(modifier = Modifier.lockedAlpha(true)) { content() }
+        // Merged and disabled for TalkBack: the controls under the lock cannot be activated directly, only through the overlay.
+        Box(modifier = Modifier.lockedAlpha(true).semantics(mergeDescendants = true) { disabled() }) { content() }
         Box(
             modifier = Modifier
                 .matchParentSize()

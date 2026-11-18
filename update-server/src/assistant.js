@@ -138,6 +138,33 @@ export const TOOLS = [
     },
   },
   {
+    name: 'create_slides',
+    description:
+      "Creates a PowerPoint presentation (.pptx) for the student. It is shown as a card in the chat with the slide titles and buttons to open or share the file. Use it whenever the student asks for slides, a presentation, a PowerPoint, a Referat deck or a talk outline. Give the title first: a short name of two to six words. Then the slides in order; a title slide is added automatically from the title, so do not add one. Keep it short enough to finish in one call: usually 5 to 12 slides with 2 to 6 short bullets each (a bullet is one line, not a paragraph). Use layout 'section' for a divider slide between parts. Put what the student should say in notes. Text only: no images or links.",
+    parameters: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Name of the presentation, two to six words' },
+        subtitle: { type: 'string', description: 'Optional line under the title on the title slide, e.g. subject and name of the class' },
+        theme: { type: 'string', enum: ['daybreak', 'forest', 'sunset', 'night'], description: 'Colour theme; default daybreak (blue). night is dark.' },
+        slides: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', description: 'Slide heading, short' },
+              bullets: { type: 'array', items: { type: 'string' }, description: 'Short bullet points, one line each' },
+              notes: { type: 'string', description: 'Speaker notes for this slide' },
+              layout: { type: 'string', enum: ['bullets', 'section'], description: "'bullets' (default) or 'section' for a divider" },
+            },
+            required: ['title'],
+          },
+        },
+      },
+      required: ['title', 'slides'],
+    },
+  },
+  {
     name: 'get_settings',
     description:
       'Every setting of the app with its current value and the values it accepts, one per line as path = value (accepted values). Call it before change_settings when you need the exact paths or values.',
@@ -208,6 +235,7 @@ How to work:
 - Absences ("how many absences do I have", "Fehlstunden"): call show_absences. The card shows the totals and every entry, so do not list them again. Give the time in hours, for example "20 hours" or "1.5 hours", never in minutes, unless the student asks for minutes. Use the time that counts from the result, not the recorded time. Add one short sentence at most (for example how much is not excused). Only say there are no absences if the data says "none recorded".
 - For "what do I have to study for my next exam": find the exam (get_exams), then read the teachers' notes on that subject (get_lesson_notes) and the exam text, and summarise the topics. Say clearly when no topics were written down.
 ${livePreviews ? LIVE_WEBSITE_RULE : DIRECT_WEBSITE_RULE}
+- Slides ("make me a presentation", PowerPoint, slides, a Referat deck): call create_slides, once, with every slide in that one call. Write real content for the topic the student gave (ask one short question first only if the topic is missing); keep bullets to one short line, 2 to 6 per slide, and put what to say aloud in notes. Do not add a title slide (the app adds it) and do not paste the slides into the chat as well: say in one or two sentences what the deck covers and that the student can open or share the file from the card. Text only, no images.
 - App settings ("make the app dark", "show cancelled lessons", "turn the vibration off", "change the accent colour"): call get_settings to see the exact paths and values, then call change_settings with the changes the student asked for. Change only what they asked for. A custom accent colour only shows when the phone's wallpaper colours are off, so whenever the student asks for an accent colour, also set appearance.dynamicColor to false in the same change_settings call. Then say in one short sentence what you changed, and that they can undo it in the chat.
 - Messages to teachers: only when the student asks. Call list_teachers, then draft_message. The student confirms in the app; never say a message was sent unless the tool result says "sent".
 - Answer in the language the app uses (<app_language>) unless the student writes in another one.

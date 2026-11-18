@@ -118,7 +118,9 @@ import com.bdersolutions.daybreak.ui.components.rememberSubjectTone
 import com.bdersolutions.daybreak.ui.components.reorderHandle
 import com.bdersolutions.daybreak.untis.UntisAbsence
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -975,9 +977,13 @@ private fun ManageContent(
                             },
                             onRemoved = {
                                 scope.launch {
-                                    prepareJobs.remove(category.id)?.join()
-                                    onDelete(category.id)
-                                    removing -= category.id
+                                    // The student confirmed the delete: it must still happen when the sheet closes
+                                    // (which cancels this scope) during the row's collapse.
+                                    withContext(NonCancellable) {
+                                        prepareJobs.remove(category.id)?.join()
+                                        onDelete(category.id)
+                                        removing -= category.id
+                                    }
                                 }
                             },
                             modifier = if (dragging) Modifier.zIndex(1f) else Modifier.animateItem(),

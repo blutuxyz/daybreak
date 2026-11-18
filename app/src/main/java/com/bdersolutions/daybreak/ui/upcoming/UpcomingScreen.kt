@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.upcoming
 
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.haptics.LocalHaptics
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -62,6 +65,7 @@ fun UpcomingScreen(
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val today = remember { LocalDate.now() }
+    val haptics = LocalHaptics.current
 
     SettingsPageScaffold(
         title = stringResource(R.string.upcoming_title),
@@ -77,7 +81,10 @@ fun UpcomingScreen(
                 labels.forEachIndexed { index, (label, count) ->
                     SegmentedButton(
                         selected = tab == index,
-                        onClick = { tab = index },
+                        onClick = {
+                            if (tab != index) haptics.perform(HapticEvent.SELECT)
+                            tab = index
+                        },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = labels.size),
                     ) {
                         Text(if (state.loading || count == 0) label else "$label · $count", maxLines = 1)
@@ -89,7 +96,7 @@ fun UpcomingScreen(
         val error = if (tab == 0) state.homeworkError else state.examsError
         when {
             state.loading -> item(key = "loading") {
-                Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.animateItem().fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
@@ -110,8 +117,8 @@ private fun LazyListScope.homeworkList(items: List<UntisHomework>, today: LocalD
         return
     }
     items.groupBy { it.due }.forEach { (date, entries) ->
-        item(key = "hw-day-$date") { DayHeader(date, today, locale) }
-        items(entries, key = { "hw-${it.id}" }) { HomeworkCard(it) }
+        item(key = "hw-day-$date") { Box(Modifier.animateItem()) { DayHeader(date, today, locale) } }
+        items(entries, key = { "hw-${it.id}" }) { Box(Modifier.animateItem()) { HomeworkCard(it) } }
     }
 }
 
@@ -121,8 +128,8 @@ private fun LazyListScope.examList(items: List<UntisExam>, today: LocalDate, loc
         return
     }
     items.groupBy { it.date }.forEach { (date, entries) ->
-        item(key = "ex-day-$date") { DayHeader(date, today, locale) }
-        items(entries, key = { "ex-${it.id}" }) { ExamCard(it) }
+        item(key = "ex-day-$date") { Box(Modifier.animateItem()) { DayHeader(date, today, locale) } }
+        items(entries, key = { "ex-${it.id}" }) { Box(Modifier.animateItem()) { ExamCard(it) } }
     }
 }
 
@@ -131,7 +138,7 @@ private fun DayHeader(date: LocalDate, today: LocalDate, locale: Locale) {
     val label = when (date) {
         today -> stringResource(R.string.upcoming_today)
         today.plusDays(1) -> stringResource(R.string.upcoming_tomorrow)
-        else -> DateTimeFormatter.ofPattern("EEEE, dd.MM.", locale).format(date)
+        else -> localizedDate("EEEEMd", locale).format(date)
     }
     Text(
         text = label,
@@ -182,7 +189,7 @@ private fun ExamCard(exam: UntisExam) {
     ItemCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "${exam.start} – ${exam.end}",
+                text = "${exam.start.format(EXAM_CLOCK)} – ${exam.end.format(EXAM_CLOCK)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -265,3 +272,6 @@ internal fun ErrorBlock(message: String, onRetry: () -> Unit) {
         Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
     }
 }
+
+/** Exam times as 08:00, like every other time in the app (LocalTime.toString would add seconds when there are any). */
+private val EXAM_CLOCK: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("HH:mm")

@@ -193,6 +193,7 @@ fun AssistantScreen(
         LocalOpenWebsite provides openWebsite,
         LocalLivePreviews provides (state.models?.livePreviews ?: true),
         LocalUndoSettings provides undoSettings,
+        LocalSlidesBuilder provides { card -> viewModel.buildSlides(card) },
     ) {
         AssistantScreenContent(viewModel = viewModel, onBack = onBack, modifier = modifier, onOpenLesson = onOpenLesson)
     }
@@ -322,10 +323,12 @@ internal fun AssistantScreenContent(
         )
     }
 
-    val addUri = { uri: android.net.Uri? ->
+    fun addUri(uri: android.net.Uri?, afterRead: () -> Unit = {}) {
         if (uri != null) {
             scope.launch {
-                when (val result = AttachmentReader.read(context, uri)) {
+                val result = AttachmentReader.read(context, uri)
+                afterRead()
+                when (result) {
                     is AttachmentReader.Result.Ok -> {
                         attachmentNote = null
                         viewModel.addAttachment(result.attachment)
@@ -341,10 +344,18 @@ internal fun AssistantScreenContent(
     }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { addUri(it) }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { addUri(it) }
-    var cameraUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    // The path, saved with the screen: the camera app can outlive this Activity, and the photo must still be found.
+    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
-        val uri = cameraUri
-        if (saved && uri != null) addUri(uri)
+        val file = cameraPath?.let { File(it) }
+        cameraPath = null
+        if (file == null) return@rememberLauncherForActivityResult
+        if (saved) {
+            // The picture is a copy in the chat once it is read; the file in the cache is not needed any more.
+            addUri(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file), afterRead = { file.delete() })
+        } else {
+            file.delete()
+        }
     }
 
     val send = { text: String ->
@@ -536,7 +547,11 @@ internal fun AssistantScreenContent(
                                 }
                                 // A website still being written: its card says "Generating code" until the tools have run.
                                 state.live?.takeIf { it.messageId == message.id }?.let { live ->
-                                    WebsiteCardView(title = "", generating = true, onOpen = { openWebsite(WebsiteSource.Call(live.callId)) })
+                                    if (live.tool == SLIDES_TOOL) {
+                                        SlidesGeneratingCard(PartialJson.string(live.arguments, "title"))
+                                    } else {
+                                        WebsiteCardView(title = "", generating = true, onOpen = { openWebsite(WebsiteSource.Call(live.callId)) })
+                                    }
                                 }
                                 message.toolCalls.forEach { call ->
                                     state.cards[call.id]?.let { card -> AssistantCardView(card, onOpenLesson) }
@@ -597,9 +612,8 @@ internal fun AssistantScreenContent(
                     onTakePhoto = {
                         // The picture goes to the app's own cache folder, through the file provider, and is read back on return.
                         val file = File(context.cacheDir, "camera/photo-${System.currentTimeMillis()}.jpg").apply { parentFile?.mkdirs() }
-                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-                        cameraUri = uri
-                        takePhoto.launch(uri)
+                        cameraPath = file.absolutePath
+                        takePhoto.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
                     },
                     onRemove = viewModel::removeAttachment,
                     models = state.models,
@@ -623,7 +637,7 @@ private const val GROW_STAGGER_MS = 45
 
 
 /** Tools that show a card; the card says what they did, so they get no "looked it up" line. */
-private val CARD_TOOLS = setOf("show_timetable", "show_exams", "show_absences", WEBSITE_TOOL, "change_settings")
+private val CARD_TOOLS = setOf("show_timetable", "show_exams", "show_absences", WEBSITE_TOOL, SLIDES_TOOL, "change_settings")
 
 /** A top-bar icon appearing: its space opens with a spring while it fades and grows in. */
 private val barIconEnter =
@@ -1026,6 +1040,7 @@ private fun toolLabel(name: String): String = when (name) {
     "get_settings" -> stringResource(R.string.assistant_tool_settings_read)
     "change_settings" -> stringResource(R.string.assistant_tool_settings_change)
     "show_website" -> stringResource(R.string.assistant_tool_website)
+    SLIDES_TOOL -> stringResource(R.string.assistant_tool_slides)
     else -> name
 }
 

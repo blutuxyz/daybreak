@@ -33,6 +33,8 @@ import com.bdersolutions.daybreak.data.schedule.IcsExport
 import com.bdersolutions.daybreak.ui.components.SelectionRow
 import com.bdersolutions.daybreak.ui.toUserMessage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -65,7 +67,7 @@ fun CalendarExportScreen(
         scope.launch {
             try {
                 val text = viewModel.buildCalendar(range.weeks, CalendarExporter.labels(context))
-                val file = CalendarExporter.write(context, text)
+                val file = withContext(Dispatchers.IO) { CalendarExporter.write(context, text) }
                 CalendarExporter.send(context, file, open)
             } catch (cancelled: CancellationException) {
                 throw cancelled

@@ -180,7 +180,12 @@ fun DaybreakApp(
     val acceptedVersion by container.termsStore.acceptedVersion.collectAsStateWithLifecycle()
     // The text shown and accepted: the server's copy when it is at least as new as the shipped one, else the shipped copy.
     val appLanguageCode = if (currentAppLanguage() == AppLanguage.GERMAN) "de" else "en"
-    remember(appLanguageCode) { container.legalTexts.setLanguage(appLanguageCode) }
+    // Done while composing, so the first frame already reads the text in the right language; remember must return
+    // a value (lint), hence the language.
+    remember(appLanguageCode) {
+        container.legalTexts.setLanguage(appLanguageCode)
+        appLanguageCode
+    }
     val legal by container.legalTexts.current.collectAsStateWithLifecycle()
     val planPrices by container.planPrices.current.collectAsStateWithLifecycle()
     val termsAccepted = TermsAcceptance.covers(acceptedVersion, legal.version)
@@ -614,22 +619,24 @@ private fun LoggedInContent(
             )
 
             is Destination.Main -> when (page.page) {
-                MainPage.UPCOMING -> UpcomingScreen(
-                    viewModel = viewModel(
+                MainPage.UPCOMING -> {
+                    val upcomingViewModel: UpcomingViewModel = viewModel(
                         key = "upcoming_${session.studentId}",
                         factory = UpcomingViewModel.Factory(container),
-                    ),
-                    onBack = closePage,
-                )
+                    )
+                    // The view model outlives the page: opening it again after a while reads the lists again.
+                    LaunchedEffect(upcomingViewModel) { upcomingViewModel.refreshIfStale() }
+                    UpcomingScreen(viewModel = upcomingViewModel, onBack = closePage)
+                }
 
-                MainPage.ACCOUNT -> AccountScreen(
-                    session = session,
-                    viewModel = viewModel(
+                MainPage.ACCOUNT -> {
+                    val noticesViewModel: AccountViewModel = viewModel(
                         key = "account_${session.studentId}",
                         factory = AccountViewModel.Factory(container),
-                    ),
-                    onBack = closePage,
-                )
+                    )
+                    LaunchedEffect(noticesViewModel) { noticesViewModel.refreshIfStale() }
+                    AccountScreen(session = session, viewModel = noticesViewModel, onBack = closePage)
+                }
 
                 MainPage.DAYBREAK_ACCOUNT -> DaybreakAccountScreen(
                     session = session,
@@ -655,13 +662,14 @@ private fun LoggedInContent(
                     onOpenLesson = openLesson,
                 )
 
-                MainPage.MESSAGES -> MessagesScreen(
-                    viewModel = viewModel(
+                MainPage.MESSAGES -> {
+                    val messagesViewModel: MessagesViewModel = viewModel(
                         key = "messages_${session.studentId}",
                         factory = MessagesViewModel.Factory(container),
-                    ),
-                    onBack = closePage,
-                )
+                    )
+                    LaunchedEffect(messagesViewModel) { messagesViewModel.refreshIfStale() }
+                    MessagesScreen(viewModel = messagesViewModel, onBack = closePage)
+                }
             }
         }
       }

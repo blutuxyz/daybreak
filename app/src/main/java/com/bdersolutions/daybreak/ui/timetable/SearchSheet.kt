@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.IconButton
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.compose.foundation.layout.Arrangement
@@ -70,7 +71,7 @@ internal fun LessonSearchSheet(
     var query by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val locale = LocalContext.current.resources.configuration.locales[0] ?: Locale.getDefault()
-    val dateFormat = remember(locale) { DateTimeFormatter.ofPattern("EEE, d. MMM", locale) }
+    val dateFormat = remember(locale) { localizedDate("EEEMMMd", locale) }
 
     val lessons = remember(cache.weeks) { cache.weeks.values.flatMap { it.lessons } }
     val hits = remember(lessons, cache.exams, query, now.toLocalDate()) {
@@ -105,7 +106,7 @@ internal fun LessonSearchSheet(
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Outlined.Clear, contentDescription = null)
+                            Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.target_clear_search))
                         }
                     }
                 },

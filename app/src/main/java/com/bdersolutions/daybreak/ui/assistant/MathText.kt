@@ -105,6 +105,11 @@ internal fun MathText(
                     )
                 }
             },
+            onRelease = { view ->
+                // Each formula answer owns a WebView and a script bridge; without this they outlive the answer.
+                view.removeJavascriptInterface("Daybreak")
+                view.destroy()
+            },
             update = { view ->
                 view.alpha = if (drawn) 1f else 0f
                 val state = view.tag as PageState

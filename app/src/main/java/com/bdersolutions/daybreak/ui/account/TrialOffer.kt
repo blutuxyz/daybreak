@@ -67,9 +67,7 @@ fun TrialOfferSheet(
             action()
         }
     }
-    LaunchedEffect(started) {
-        if (started) haptics.perform(HapticEvent.UPDATE_READY)
-    }
+    // The haptic for a started trial is played once, by DaybreakRoot, which owns the account flow.
 
     ModalBottomSheet(
         onDismissRequest = onLater,

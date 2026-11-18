@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -1182,6 +1183,7 @@ internal fun AccentSwatch(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHaptics.current
     val scale by animateFloatAsState(
@@ -1199,8 +1201,9 @@ internal fun AccentSwatch(
         label = "accentSwatchRing",
     )
     Column(
-        modifier = Modifier
-            .width(64.dp)
+        // Five swatches share the row: on a 360 dp phone each gets about 59 dp, so they must not insist on 64.
+        modifier = modifier
+            .widthIn(max = 64.dp)
             .selectable(
                 selected = selected,
                 onClick = {

@@ -13,7 +13,6 @@
     <string name="nav_settings">Mehr</string>
 
     <string name="action_today">Heute</string>
-    <string name="action_refresh">Aktualisieren</string>
     <string name="action_retry">Erneut versuchen</string>
     <string name="action_close">Schließen</string>
     <string name="action_show_more">Mehr anzeigen</string>
@@ -40,7 +39,6 @@
     <string name="login_tab_qr">QR-Code</string>
     <string name="login_tab_manual">Manuell</string>
     <string name="login_tab_password">Passwort</string>
-    <string name="login_qr_scan_title">Mit QR-Code anmelden</string>
     <string name="login_qr_help">Scanne den QR-Code aus WebUntis unter Profil → Freigaben. Der Schlüssel wird verschlüsselt gespeichert.</string>
     <string name="login_webuntis_path">Profil → Freigaben</string>
     <string name="login_scan_qr">QR-Code scannen</string>
@@ -69,20 +67,9 @@
     <string name="login_choose_student_title">Schülerin oder Schüler wählen</string>
     <string name="login_choose_student_body">Für dieses Konto sind mehrere Personen hinterlegt. Wessen Stundenplan möchtest du sehen?</string>
 
-    <string name="timetable_title">Stundenplan</string>
     <string name="timetable_day">Tag</string>
     <string name="timetable_week">Woche</string>
-    <string name="today">Heute</string>
-    <string name="tomorrow">Morgen</string>
-    <string name="yesterday">Gestern</string>
     <string name="timetable_calendar_week">KW %1$d</string>
-    <string name="timetable_week_subtitle">KW %1$d · %2$s – %3$s</string>
-    <string name="timetable_last_sync">Zuletzt aktualisiert um %1$s</string>
-    <plurals name="timetable_lesson_count">
-        <item quantity="one">%1$d Stunde</item>
-        <item quantity="other">%1$d Stunden</item>
-    </plurals>
-    <string name="timetable_no_lessons">Keine Stunden</string>
     <string name="timetable_overflow_title">Gleichzeitig</string>
     <string name="timetable_overflow_description">%1$d weitere Stunden anzeigen</string>
     <string name="timetable_free">Frei</string>
@@ -93,7 +80,6 @@
     <string name="timetable_load_error">Stundenplan konnte nicht geladen werden</string>
     <string name="timetable_refreshed">Aktualisiert</string>
     <string name="timetable_offline">Offline · %1$s</string>
-    <string name="timetable_swipe_hint">Wische horizontal, um den Tag zu wechseln.</string>
     <string name="now">Jetzt</string>
 
     <string name="lesson_unknown_subject">Unterricht</string>
@@ -101,11 +87,9 @@
     <string name="lesson_room_short">Raum</string>
     <string name="lesson_substitution_short">Vertr.</string>
     <string name="lesson_room_changed">Raumwechsel</string>
-    <string name="lesson_teacher_changed">Vertretung</string>
     <string name="lesson_substitution">Vertretung</string>
     <string name="lesson_changed">Geändert</string>
     <string name="lesson_regular">Regulär</string>
-    <string name="lesson_past">Vorbei</string>
     <string name="lesson_room_change_detail">Raum %1$s → %2$s</string>
     <string name="room_value">Raum %1$s</string>
     <string name="label_room">Raum</string>
@@ -254,7 +238,6 @@
     <string name="settings_manual_sync">Jetzt synchronisieren</string>
     <string name="settings_last_sync">Letzte Synchronisierung</string>
     <string name="settings_last_sync_never">Noch nie</string>
-    <string name="settings_debug">Debug</string>
     <string name="settings_debug_title">Debug-Protokoll</string>
     <string name="settings_debug_desc">Letzte Rohantworten der WebUntis-API ansehen.</string>
     <string name="settings_about">Über Daybreak</string>
@@ -269,7 +252,6 @@
     <string name="settings_logout_title">Wirklich abmelden?</string>
     <string name="settings_logout_message">Zugangsschlüssel, Cache und Debug-Protokoll werden von diesem Gerät entfernt.</string>
     <string name="settings_logout_confirm">Abmelden</string>
-    <string name="settings_interval_dialog_title">Sync-Intervall</string>
     <string name="settings_timetable">Stundenplan</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_updates_available">Version %1$s verfügbar</string>
@@ -412,6 +394,7 @@
     <string name="target_section_rooms">Räume</string>
     <string name="target_no_results">Keine Treffer</string>
     <string name="target_clear_search">Suche löschen</string>
+    <string name="target_directory_failed">Die Liste der Klassen, Lehrkräfte und Räume konnte nicht geladen werden.</string>
     <string name="target_type_class">Klasse</string>
     <string name="target_type_teacher">Lehrkraft</string>
     <string name="target_type_room">Raum</string>
@@ -450,7 +433,6 @@
     <string name="category_subject">Fach</string>
     <string name="category_subject_in_use">Ausgegraute Fächer sind schon in einer Kategorie.</string>
     <string name="category_max">Maximale Fehlstunden</string>
-    <string name="category_usage">%1$d von %2$d Stunden</string>
     <string name="category_remaining">Noch %1$d Stunden</string>
     <string name="category_limit_reached">Limit erreicht</string>
     <string name="category_over">%1$d Stunden über dem Limit</string>
@@ -528,7 +510,6 @@
     <string name="messages_unknown_person">Unbekannt</string>
     <string name="messages_new">Neue Nachricht</string>
     <string name="messages_recipient">Empfänger</string>
-    <string name="messages_recipient_none">Wähle eine Lehrkraft</string>
     <string name="messages_class_teacher">Klassenlehrkraft</string>
     <string name="messages_teachers">Lehrkräfte</string>
     <string name="messages_subject">Betreff</string>
@@ -545,7 +526,7 @@
     <string name="legal_screen_title">Datenschutz und Nutzungsbedingungen</string>
     <string name="legal_gate_intro">Bitte lies und bestätige die folgenden Punkte, bevor du Daybreak nutzt.</string>
     <string name="legal_gate_updated">Die Datenschutzerklärung oder die Nutzungsbedingungen haben sich geändert. Bitte lies sie und bestätige sie erneut.</string>
-    <string name="legal_version_line">Fassung %1$d · Stand: 12. November 2026</string>
+    <string name="legal_version_line">Fassung %1$d · Stand: 18. November 2026</string>
     <string name="legal_accept">Akzeptieren und fortfahren</string>
     <string name="legal_decline">Ablehnen und beenden</string>
     <string name="legal_accept_hint">Mit dem Tippen auf „Akzeptieren“ bestätigst du, dass du die Datenschutzerklärung und die Nutzungsbedingungen gelesen hast und mit ihnen einverstanden bist. Du findest sie später unter Mehr → Datenschutz und Nutzungsbedingungen.</string>
@@ -560,7 +541,7 @@
     <string name="legal_stored_body">• Anmeldedaten: Server, Schule und Benutzername der Schule sowie der Untis-Zugangsschlüssel. Der Schlüssel wird verschlüsselt gespeichert. Wenn du dich mit Passwort anmeldest, wird das Passwort einmal an WebUntis gesendet, um den Zugangsschlüssel zu holen, und danach verworfen.\n• Daybreak-Konto: die Kennung deines Kontos, der Schlüssel, mit dem sich dieses Gerät beim Konto anmeldet, und eine zufällige Installationskennung. Den Wiederherstellungscode zeigt dir die App an; bewahre ihn sicher auf.\n• Schuldaten: Stundenplan, Prüfungen, Abwesenheiten und weitere Angaben, die WebUntis für dich liefert, werden zwischengespeichert, damit die App auch ohne Netz funktioniert.\n• Einstellungen, zum Beispiel Aussehen, Sprache und eigene Farben, und ob du die Einführung abgeschlossen hast.\n• Dawn: das zuletzt gewählte Modell und die gewählte Denktiefe sowie deine Chats mit angehängten Fotos (von PDFs und Textdateien nur der Name), damit du sie später wieder lesen kannst. Im Verlauf kannst du einzelne Chats löschen.\n• Hinweise: welche Nachrichten von Daybreak du weggeklickt hast, nur auf deinem Gerät.\n• Debug-Protokoll: Die letzten Rohantworten von WebUntis, nur zur Fehlersuche und nur auf deinem Gerät. Passwörter und Schlüssel stehen nicht darin.\n\nBeim Abmelden werden Schlüssel, Sitzung, Zwischenspeicher, Chats und Debug-Protokoll gelöscht. Wenn du die App deinstallierst, wird alles entfernt. Die Daten sind von der Android-Datensicherung ausgenommen.</string>
 
     <string name="legal_sent_title">Wohin Daten gesendet werden</string>
-    <string name="legal_sent_body">• WebUntis-Server deiner Schule: Für Stundenplan, Abwesenheiten, Prüfungen, Hausaufgaben, Nachrichten und Mitteilungen fragt die App den Server deiner Schule über HTTPS ab. Schreibst du eine Nachricht an eine Lehrkraft, geht ihr Inhalt an diesen Server. Für diese Daten gilt die Datenschutzerklärung deiner Schule und von Untis, nicht die von Daybreak.\n• Anhänge: Lädst du den Anhang einer Nachricht herunter, holt die App ihn von der Speicheradresse, die WebUntis dafür nennt.\n• Daybreak-Server: Die App fragt Daybreak nach neuen Versionen, nach der mindestens nötigen Version, nach kurzen Hinweisen von Daybreak (zum Beispiel bei Störungen) und danach, welche Funktionen gerade abgeschaltet sind. Updates lädt sie von dort. Dabei sieht der Server technisch bedingt deine IP-Adresse. Anmeldedaten oder Schuldaten werden dabei nicht gesendet.\n• Daybreak-Konto: Beim Anlegen, Anmelden und bei der Anzeige deines Tarifs sendet die App die Kennung deines Kontos, den Anmeldeschlüssel des Geräts und die Installationskennung an Daybreak. Daybreak speichert dafür die Kontokennung, den Wiederherstellungscode und deinen Tarif mit Laufzeit und Status. Du kannst dein Daybreak-Konto in der App löschen. Dann löscht Daybreak das Konto, den Wiederherstellungscode, die Synchronisierung und die gebundenen WebUntis-Kennungen; ein laufendes Abo kündigt Daybreak bei Stripe. Rechnungsdaten, die Stripe gesetzlich aufbewahren muss, bleiben bei Stripe.\n• WebUntis-Konten im Daybreak-Konto: Bindest du ein WebUntis-Konto an dein Daybreak-Konto (bis zu drei), sendet die App Server, Schule und Benutzer-Kennung an Daybreak. Daybreak speichert daraus nur einen gesalzenen Hash und eine kurze Bezeichnung, die du selbst wählst, nicht die Angaben im Klartext. Daran erkennt Daybreak, wenn dasselbe WebUntis-Konto an mehrere Daybreak-Konten gebunden wird.\n• Synchronisierung (Plus und Pro): Die App lädt Daten, die es nur in Daybreak gibt (Einstellungen, Fachfarben, Notizen, Hausaufgaben-Häkchen), als ein Dokument zu deinem Konto hoch und auf deinen anderen Geräten wieder herunter. Stundenplan, Abwesenheiten, Nachrichten und Anmeldedaten gehören nicht dazu.\n• Zahlungen: Die Tarife Plus und Pro bezahlst du über Stripe (Stripe Payments Europe, Ltd.). Die App öffnet dafür die Bezahlseite von Stripe im Browser; deine Zahlungsdaten gibst du nur dort ein und Daybreak erhält sie nie. Für die Zahlung gilt die Datenschutzerklärung von Stripe. Daybreak speichert nur deinen gebuchten Tarif, dessen Status und Laufzeit sowie die dafür nötigen Kennungen von Stripe, keine Zahlungsmitteldaten wie Karten- oder Kontonummer.\n• Spenden: Auf einer Webseite von Daybreak steht ein Link zu Ko-fi für freiwillige Spenden. Das ist nur ein Link: Die App sendet dafür nichts, und eine Spende schaltet keinen Tarif frei. Bei Ko-fi gilt dessen Datenschutzerklärung.\n• Dawn (KI-Assistent): Nur wenn du Dawn benutzt, sendet die App deine Frage, den bisherigen Chat, angehängte Fotos und Dateien, eine Zusammenfassung deines Stundenplans (Fächer, Zeiten, Kürzel der Lehrkräfte, Räume, Änderungen und Infos der Lehrkräfte, Prüfungen, Hausaufgaben, Ferien, Abwesenheiten) und die Ergebnisse, die Dawn auf deinem Gerät nachschlägt (zum Beispiel die Liste der Lehrkräfte, denen du schreiben darfst), über HTTPS an Daybreak. Dazu kommen die Kennung deines Kontos und die Installationskennung, damit Daybreak weiß, welche Modelle zu deinem Tarif gehören, und Missbrauch begrenzen kann. Dein Name, deine Anmeldedaten und dein Zugangsschlüssel werden nicht gesendet. Daybreak leitet die Anfrage an OpenRouter (openrouter.ai) weiter und OpenRouter an den Anbieter des KI-Modells; für sie gelten deren Datenschutzbestimmungen. Daybreak kann ein Protokoll der Anfragen einsehen (Frage, Antwort, Zusammenfassung, Kosten; von Anhängen nur Name und Größe), das höchstens 30 Tage aufbewahrt wird. Dawn kann je nach Tarif, Auslastung und Störungen eingeschränkt oder zeitweise nicht verfügbar sein. KI-Antworten können falsch sein; prüfe Wichtiges in deinem Stundenplan. Eine Nachricht an eine Lehrkraft, die Dawn entwirft, sendet die App nur, wenn du sie selbst bestätigst.\n• Rechtstexte: Die App lädt die Datenschutzerklärung und die Nutzungsbedingungen von Daybreak. Dabei sendet sie nur die gewählte Sprache; sie meldet sich dafür nicht an und sendet keine Kennung. Technisch bedingt sieht der Server deine IP-Adresse.
+    <string name="legal_sent_body">• WebUntis-Server deiner Schule: Für Stundenplan, Abwesenheiten, Prüfungen, Hausaufgaben, Nachrichten und Mitteilungen fragt die App den Server deiner Schule über HTTPS ab. Schreibst du eine Nachricht an eine Lehrkraft, geht ihr Inhalt an diesen Server. Für diese Daten gilt die Datenschutzerklärung deiner Schule und von Untis, nicht die von Daybreak.\n• Anhänge: Lädst du den Anhang einer Nachricht herunter, holt die App ihn von der Speicheradresse, die WebUntis dafür nennt.\n• Daybreak-Server: Die App fragt Daybreak nach neuen Versionen, nach der mindestens nötigen Version, nach kurzen Hinweisen von Daybreak (zum Beispiel bei Störungen) und danach, welche Funktionen gerade abgeschaltet sind. Updates lädt sie von dort. Dabei sieht der Server technisch bedingt deine IP-Adresse. Anmeldedaten oder Schuldaten werden dabei nicht gesendet.\n• Daybreak-Konto: Beim Anlegen, Anmelden und bei der Anzeige deines Tarifs sendet die App die Kennung deines Kontos, den Anmeldeschlüssel des Geräts und die Installationskennung an Daybreak. Daybreak speichert dafür die Kontokennung, den Wiederherstellungscode und deinen Tarif mit Laufzeit und Status. Du kannst dein Daybreak-Konto in der App löschen. Dann löscht Daybreak das Konto, den Wiederherstellungscode, die Synchronisierung und die gebundenen WebUntis-Kennungen; ein laufendes Abo kündigt Daybreak bei Stripe. Rechnungsdaten, die Stripe gesetzlich aufbewahren muss, bleiben bei Stripe.\n• WebUntis-Konten im Daybreak-Konto: Bindest du ein WebUntis-Konto an dein Daybreak-Konto (bis zu drei), sendet die App Server, Schule und Benutzer-Kennung an Daybreak. Daybreak speichert daraus nur einen gesalzenen Hash und eine kurze Bezeichnung, die du selbst wählst, nicht die Angaben im Klartext. Daran erkennt Daybreak, wenn dasselbe WebUntis-Konto an mehrere Daybreak-Konten gebunden wird.\n• Synchronisierung (Plus und Pro): Die App lädt Daten, die es nur in Daybreak gibt (Einstellungen, Fachfarben, Notizen, Hausaufgaben-Häkchen), als ein Dokument zu deinem Konto hoch und auf deinen anderen Geräten wieder herunter. Stundenplan, Abwesenheiten, Nachrichten und Anmeldedaten gehören nicht dazu.\n• Zahlungen: Die Tarife Plus und Pro bezahlst du über Stripe (Stripe Payments Europe, Ltd.). Die App öffnet dafür die Bezahlseite von Stripe im Browser; deine Zahlungsdaten gibst du nur dort ein und Daybreak erhält sie nie. Für die Zahlung gilt die Datenschutzerklärung von Stripe. Daybreak speichert nur deinen gebuchten Tarif, dessen Status und Laufzeit sowie die dafür nötigen Kennungen von Stripe, keine Zahlungsmitteldaten wie Karten- oder Kontonummer.\n• Spenden: Auf einer Webseite von Daybreak steht ein Link zu Ko-fi für freiwillige Spenden. Das ist nur ein Link: Die App sendet dafür nichts, und eine Spende schaltet keinen Tarif frei. Bei Ko-fi gilt dessen Datenschutzerklärung.\n• Dawn (KI-Assistent): Nur wenn du Dawn benutzt, sendet die App deine Frage, den bisherigen Chat, angehängte Fotos und Dateien, eine Zusammenfassung deines Stundenplans (Fächer, Zeiten, Kürzel der Lehrkräfte, Räume, Änderungen und Infos der Lehrkräfte, Prüfungen, Hausaufgaben, Ferien, Abwesenheiten) und die Ergebnisse, die Dawn auf deinem Gerät nachschlägt (zum Beispiel die Liste der Lehrkräfte, denen du schreiben darfst), über HTTPS an Daybreak. Dazu kommen die Kennung deines Kontos und die Installationskennung, damit Daybreak weiß, welche Modelle zu deinem Tarif gehören, und Missbrauch begrenzen kann. Dein Name, deine Anmeldedaten und dein Zugangsschlüssel werden nicht gesendet. Daybreak leitet die Anfrage an OpenRouter (openrouter.ai) weiter und OpenRouter an den Anbieter des KI-Modells; für sie gelten deren Datenschutzbestimmungen. Daybreak kann ein Protokoll der Anfragen einsehen (Frage, Antwort, Zusammenfassung, Kosten; von Anhängen nur Name und Größe), das höchstens 30 Tage aufbewahrt wird. Dawn kann je nach Tarif, Auslastung und Störungen eingeschränkt oder zeitweise nicht verfügbar sein. KI-Antworten können falsch sein; prüfe Wichtiges in deinem Stundenplan. Wenn Dawn eine Präsentation für dich erstellt, sendet die App deren Text noch einmal an Daybreak, und zwar nur, wenn du auf Öffnen oder Teilen tippst, damit Daybreak die PowerPoint-Datei erzeugen kann; Daybreak speichert weder den Text noch die Datei. Eine Nachricht an eine Lehrkraft, die Dawn entwirft, sendet die App nur, wenn du sie selbst bestätigst.\n• Rechtstexte: Die App lädt die Datenschutzerklärung und die Nutzungsbedingungen von Daybreak. Dabei sendet sie nur die gewählte Sprache; sie meldet sich dafür nicht an und sendet keine Kennung. Technisch bedingt sieht der Server deine IP-Adresse.
 • QR-Code scannen: Das übernimmt der Code-Scanner von Google Play Services auf deinem Gerät. Daybreak speichert kein Kamerabild.\n\nDeine WebUntis-Anmeldedaten und dein Zugangsschlüssel werden nie an Daybreak gesendet. Ohne Dawn erreichen die Daten, die WebUntis für dich liefert, keinen Server von Daybreak.</string>
 
     <string name="legal_rights_title">Deine Rechte</string>
@@ -720,10 +701,8 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
 
     <!-- AI assistant, tutorial, AMOLED -->
     <string name="assistant_title">Dawn</string>
-    <string name="assistant_subtitle">Beta · antwortet aus deinem Stundenplan</string>
     <string name="assistant_row_desc">Fragen zu Stunden, Prüfungen, Lernstoff und Hausaufgaben</string>
     <string name="assistant_new_chat">Neuer Chat</string>
-    <string name="assistant_model">Modell wählen</string>
     <string name="assistant_welcome_title">Frag Dawn</string>
     <string name="assistant_welcome_body">Frag in deinen Worten nach Stunden, Vertretungen, Prüfungen oder Lernstoff. Du kannst auch Fotos und Dateien anhängen.</string>
     <string name="assistant_suggestion_tomorrow">Was habe ich morgen?</string>
@@ -748,10 +727,6 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
     <string name="assistant_attach_photo">Foto</string>
     <string name="assistant_attach_file">Datei (PDF oder Text)</string>
     <string name="assistant_attach_camera">Kamera</string>
-    <string name="assistant_limit_title">Tageslimit erreicht</string>
-    <string name="assistant_limit_body">Das KI-Kontingent für heute ist aufgebraucht. Morgen steht der Assistent wieder zur Verfügung.</string>
-    <string name="assistant_limit_ok">Verstanden</string>
-    <string name="assistant_error_limit">Das Tageslimit ist für heute erreicht.</string>
     <string name="assistant_delete_confirm">Chat löschen?</string>
     <string name="assistant_delete_cancel">Abbrechen</string>
     <string name="assistant_delete_yes">Löschen</string>
@@ -783,6 +758,19 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
     <string name="assistant_tool_exams_card">Prüfungen gezeigt</string>
     <string name="assistant_tool_absences_card">Abwesenheiten gezeigt</string>
     <string name="assistant_tool_website">Webseite erstellt</string>
+    <string name="assistant_tool_slides">Präsentation erstellt</string>
+    <plurals name="assistant_slides_count">
+        <item quantity="one">%d Folie · PowerPoint</item>
+        <item quantity="other">%d Folien · PowerPoint</item>
+    </plurals>
+    <string name="assistant_slides_generating">Folien werden erstellt</string>
+    <string name="assistant_slides_default_title">Präsentation</string>
+    <string name="assistant_slides_open">Öffnen</string>
+    <string name="assistant_slides_share">Teilen</string>
+    <string name="assistant_slides_share_chooser">Präsentation teilen</string>
+    <string name="assistant_slides_no_app">Auf diesem Handy kann keine App Präsentationen öffnen. Teile die Datei stattdessen.</string>
+    <string name="assistant_slides_failed">Die Datei konnte nicht erstellt werden. Bitte versuche es noch einmal.</string>
+    <string name="assistant_slide_number">Folie %d</string>
     <string name="assistant_tool_settings_read">Einstellungen gelesen</string>
     <string name="assistant_tool_settings_change">Einstellungen geändert</string>
     <string name="assistant_settings_title">Einstellungen geändert</string>
@@ -793,7 +781,6 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
     <string name="assistant_edit_message">Nachricht bearbeiten</string>
     <string name="assistant_edit_send">Senden</string>
     <string name="assistant_regenerate">Neu erzeugen</string>
-    <string name="assistant_code_copy">Code kopieren</string>
     <string name="assistant_code_preview">Vorschau</string>
     <string name="assistant_website_preview">Vorschau</string>
     <string name="assistant_website_code">Code</string>
@@ -893,7 +880,6 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
     <string name="assistant_history">Verlauf</string>
     <string name="assistant_history_empty">Noch keine gespeicherten Chats.</string>
     <string name="assistant_delete_chat">Chat löschen</string>
-    <string name="assistant_effort">Denktiefe</string>
     <string name="assistant_effort_minimal">Minimal</string>
     <string name="assistant_effort_low">Niedrig</string>
     <string name="assistant_effort_medium">Mittel</string>
@@ -908,8 +894,4 @@ Die Daten auf deinem Gerät kannst du jederzeit selbst löschen, indem du dich a
     <string name="assistant_thinking">Denkt nach …</string>
     <string name="assistant_thoughts_show">Gedanken anzeigen</string>
     <string name="assistant_thoughts_hide">Gedanken ausblenden</string>
-    <string name="dawn_intro_title">Daylight AI heißt jetzt Dawn</string>
-    <string name="dawn_intro_body">Gleicher Assistent, neuer Name. Frag ihn nach deiner Woche oder lass ihn die App für dich einstellen.</string>
-    <string name="dawn_intro_try">Ausprobieren</string>
-    <string name="dawn_intro_later">Später</string>
 </resources>

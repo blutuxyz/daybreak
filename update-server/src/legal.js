@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
  * [LEGAL_VERSION] must equal `LegalTerms.VERSION` in the app. Raise both together when the meaning of the
  * text changes: the app then asks every user to accept again.
  */
-export const LEGAL_VERSION = 9;
+export const LEGAL_VERSION = 10;
 
 /** The sections in the order the app shows them. */
 export const LEGAL_KEYS = ['what', 'privacy', 'stored', 'sent', 'rights', 'terms', 'liability', 'changes', 'contact'];

@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,8 @@ import com.bdersolutions.daybreak.data.schedule.ShareLabels
 import com.bdersolutions.daybreak.data.schedule.ShareText
 import com.bdersolutions.daybreak.untis.UntisLesson
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -29,7 +32,7 @@ internal object ShareTimetable {
 
     fun labels(context: Context): ShareLabels {
         val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
-        val heading = DateTimeFormatter.ofPattern("EEEE, d. MMMM", locale)
+        val heading = localizedDate("EEEEMMMMd", locale)
         return ShareLabels(
             noLessons = context.getString(R.string.share_no_lessons),
             cancelled = context.getString(R.string.share_cancelled),
@@ -52,13 +55,17 @@ internal object ShareTimetable {
         context.startActivity(chooser(context, send))
     }
 
-    fun shareImage(context: Context, title: String, appTitle: String, days: List<ShareDay>) {
-        val bitmap = render(context, title, appTitle, days)
-        val directory = File(context.cacheDir, "shared").apply { mkdirs() }
-        // One file, replaced each time, so old pictures do not pile up in the cache.
-        val file = File(directory, "timetable.png")
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
+    /** Draws and saves the picture off the main thread (it is a 1080 px bitmap), then opens the share sheet. */
+    suspend fun shareImage(context: Context, title: String, appTitle: String, days: List<ShareDay>) {
+        val file = withContext(Dispatchers.Default) {
+            val bitmap = render(context, title, appTitle, days)
+            val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+            // One file, replaced each time, so old pictures do not pile up in the cache.
+            File(directory, "timetable.png").also { target ->
+                target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                bitmap.recycle()
+            }
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"

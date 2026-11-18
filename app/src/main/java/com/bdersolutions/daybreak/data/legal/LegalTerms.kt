@@ -21,7 +21,7 @@ data class LegalSection(
  * ordinary update. `LegalTermsVersionTest` fails when the text changed and [VERSION] did not.
  */
 object LegalTerms {
-    const val VERSION = 9
+    const val VERSION = 10
 
     /** The keys of the sections in the order of [sections]; the server sends them under the same keys. */
     val SECTION_KEYS: List<String> = listOf("what", "privacy", "stored", "sent", "rights", "terms", "liability", "changes", "contact")

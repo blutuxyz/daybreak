@@ -162,6 +162,7 @@ object ChatArchive {
             addProperty("title", card.title)
             addProperty("html", card.html)
         }
+        is SlidesCard -> JsonParser.parseString(Slides.requestBody(card)).asJsonObject.apply { addProperty("kind", "slides") }
         is SettingsChangeCard -> JsonObject().apply {
             addProperty("kind", "settings")
             addProperty("callId", card.callId)
@@ -187,7 +188,8 @@ object ChatArchive {
         "exams" -> decodeExams(o)
         "absences" -> decodeAbsences(o)
         "website" -> WebsiteCard(o.get("title")?.asString.orEmpty(), o.get("html")?.asString.orEmpty())
-        "settings" -> SettingsChangeCard(
+        "slides" -> (Slides.parse(o) as Slides.Parsed.Deck).card
+        "settings" ->SettingsChangeCard(
             callId = o.get("callId")?.asString.orEmpty(),
             changes = o.getAsJsonArray("changes")?.map { element ->
                 val change = element.asJsonObject

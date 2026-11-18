@@ -364,6 +364,9 @@ private fun WebPreview(html: String, modifier: Modifier = Modifier) {
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                // The page is model-written code: it may not reach the network at all (the interceptor below also
+                // answers http(s) with nothing, but this covers what an interceptor does not, such as sockets).
+                settings.blockNetworkLoads = true
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 webViewClient = object : WebViewClient() {
@@ -380,6 +383,7 @@ private fun WebPreview(html: String, modifier: Modifier = Modifier) {
                 }
             }
         },
+        onRelease = { it.destroy() },
         update = { view ->
             if (view.tag != html) {
                 view.tag = html

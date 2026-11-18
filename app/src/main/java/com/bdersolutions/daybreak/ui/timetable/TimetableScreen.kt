@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.ui.unit.IntSize
@@ -101,6 +102,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -229,6 +231,7 @@ fun TimetableScreen(
     val cache by viewModel.displayCache.collectAsStateWithLifecycle()
     val target by viewModel.target.collectAsStateWithLifecycle()
     val directory by viewModel.directory.collectAsStateWithLifecycle()
+    val directoryFailed by viewModel.directoryFailed.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     var showTargetPicker by rememberSaveable { mutableStateOf(false) }
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -368,7 +371,7 @@ fun TimetableScreen(
         }
         val days = ShareTimetable.days(context, dates, allLessons)
         if (asImage) {
-            ShareTimetable.shareImage(context, targetName, appTitle, days)
+            scope.launch { ShareTimetable.shareImage(context, targetName, appTitle, days) }
         } else {
             ShareTimetable.shareText(context, targetName, days)
         }
@@ -403,6 +406,7 @@ fun TimetableScreen(
                 message = error.toUserMessage(context),
                 actionLabel = retryLabel,
                 withDismissAction = true,
+                duration = SnackbarDuration.Long,
             )
             if (result == SnackbarResult.ActionPerformed) viewModel.refresh(latestDate)
         }
@@ -684,6 +688,8 @@ fun TimetableScreen(
             onRemoveFavorite = viewModel::removeFavorite,
             onReorderFavorites = viewModel::reorderFavorites,
             onDismiss = { showTargetPicker = false },
+            directoryFailed = directoryFailed,
+            onRetryDirectory = viewModel::loadDirectory,
         )
     }
 }
@@ -1667,7 +1673,10 @@ private fun WeekPage(
     val realLessons = remember(week, display.showCancelled) {
         week?.lessons.orEmpty().filter { display.showCancelled || !it.isCancelled }
     }
-    val days = remember(weekStart) { (0L..4L).map { weekStart.plusDays(it) } }
+    // Monday to Friday, and Saturday (and Sunday) only when that day has a lesson, so the time range and the
+    // columns agree and a lesson on the weekend is not drawn nowhere.
+    val dayCount = remember(realLessons) { maxOf(5, realLessons.maxOfOrNull { it.date.dayOfWeek.value } ?: 0) }
+    val days = remember(weekStart, dayCount) { (0L until dayCount).map { weekStart.plusDays(it) } }
     val range = remember(realLessons) { timelineRange(realLessons) }
     val periodStarts = remember(realLessons) {
         periodStartsFor(realLessons)
@@ -1733,6 +1742,7 @@ private fun WeekPage(
                         WeekDayHeaderRow(
                             weekStart = weekStart,
                             today = today,
+                            dayCount = dayCount,
                         )
                         HapticPullToRefreshBox(
                             isRefreshing = status.isLoading,
@@ -1847,6 +1857,7 @@ private val WEEK_AXIS_GAP = 6.dp
 private fun WeekDayHeaderRow(
     weekStart: LocalDate,
     today: LocalDate,
+    dayCount: Int,
 ) {
     val locale = currentLocale(LocalContext.current)
     Row(
@@ -1858,7 +1869,7 @@ private fun WeekDayHeaderRow(
         Spacer(Modifier.width(WEEK_AXIS_WIDTH))
         Spacer(Modifier.width(WEEK_AXIS_GAP))
         Row(modifier = Modifier.weight(1f)) {
-            (0L..4L).forEach { offset ->
+            (0L until dayCount).forEach { offset ->
                 val date = weekStart.plusDays(offset)
                 val isToday = date == today
                 Column(
@@ -3042,8 +3053,8 @@ private fun HolidaySheet(holiday: UntisHoliday, onDismiss: () -> Unit) {
     val name = if (holiday.hasDateName) stringResource(R.string.holiday_generic) else holiday.displayName
     val days = (java.time.temporal.ChronoUnit.DAYS.between(holiday.start, holiday.end) + 1).toInt()
     val period = remember(holiday, locale) {
-        val full = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", locale)
-        val short = DateTimeFormatter.ofPattern("d. MMMM yyyy", locale)
+        val full = localizedDate("EEEEMMMMdy", locale)
+        val short = localizedDate("MMMMdy", locale)
         if (holiday.start == holiday.end) {
             full.format(holiday.start)
         } else {

@@ -84,7 +84,10 @@ class DaybreakWidget : GlanceAppWidget() {
             // provideContent would stay stale. The repositories' flows recompose on their own; the
             // refresh stamp (set by WidgetUpdater at lesson boundaries) brings in the new time.
             val refresh = currentState(REFRESH_KEY) ?: 0L
-            val settings = container?.settingsRepository?.settings?.collectAsState()?.value ?: AppSettings()
+            // What the plan allows is applied here too (as in the app): a lapsed plan puts the accent and AMOLED black back.
+            val storedSettings = container?.settingsRepository?.settings?.collectAsState()?.value ?: AppSettings()
+            val access = container?.access?.collectAsState()?.value
+            val settings = access?.apply(storedSettings) ?: storedSettings
             val cache = container?.timetableRepository?.cache?.collectAsState()?.value ?: TimetableCache()
             val loggedIn = container?.sessionStore?.isLoggedIn() == true
             val today = LocalDate.now()

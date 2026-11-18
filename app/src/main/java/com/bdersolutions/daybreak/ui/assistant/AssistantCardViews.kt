@@ -66,6 +66,7 @@ import com.bdersolutions.daybreak.data.assistant.AssistantCard
 import com.bdersolutions.daybreak.data.assistant.DayCard
 import com.bdersolutions.daybreak.data.assistant.ExamCard
 import com.bdersolutions.daybreak.data.assistant.SettingsChangeCard
+import com.bdersolutions.daybreak.data.assistant.SlidesCard
 import com.bdersolutions.daybreak.data.assistant.WebsiteCard
 import com.bdersolutions.daybreak.data.settings.AppLanguage
 import com.bdersolutions.daybreak.ui.absences.formatAbsenceDuration
@@ -94,6 +95,7 @@ internal fun AssistantCardView(card: AssistantCard, onOpenLesson: ((LessonFocus)
         is ExamCard -> ExamCardView(card, onOpenLesson)
         is AbsenceCard -> AbsenceCardView(card)
         is SettingsChangeCard -> SettingsChangeCardView(card)
+        is SlidesCard -> SlidesCardView(card)
         is WebsiteCard -> {
             val open = LocalOpenWebsite.current
             WebsiteCardView(title = card.title, generating = false, onOpen = { open(WebsiteSource.Static(card.title, card.html)) })
@@ -106,7 +108,7 @@ private fun appLocale(): Locale = if (currentAppLanguage() == AppLanguage.GERMAN
 
 /** The frame every card shares with the day card: bordered, an icon, a title, a quiet line under it. */
 @Composable
-private fun CardFrame(icon: ImageVector, title: String, subtitle: String?, content: @Composable () -> Unit) {
+internal fun CardFrame(icon: ImageVector, title: String, subtitle: String?, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -164,7 +166,7 @@ private fun MoreToggle(hidden: Int, expanded: Boolean, onToggle: () -> Unit) {
 
 /** A list that shows its first rows and slides the rest open on "N more". */
 @Composable
-private fun <T> CollapsibleRows(items: List<T>, row: @Composable (T) -> Unit) {
+internal fun <T> CollapsibleRows(items: List<T>, row: @Composable (T) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.padding(top = 6.dp)) {
         items.take(COLLAPSED_ROWS).forEach { row(it) }

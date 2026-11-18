@@ -166,8 +166,12 @@ class AbsencesViewModel(
         }
     }
 
+    private var windowsJob: kotlinx.coroutines.Job? = null
+
     private fun loadWindows(loaded: List<UntisAbsence>) {
-        viewModelScope.launch {
+        // A slow earlier load must not overwrite the newer one.
+        windowsJob?.cancel()
+        windowsJob = viewModelScope.launch {
             _windows.value = try {
                 val weeks = absenceWeekStarts(loaded)
                 if (weeks.isEmpty()) {

@@ -278,7 +278,11 @@ fun DaybreakTheme(
 ) {
     val darkTheme = resolveDarkTheme(settings.themeMode)
     val context = LocalContext.current
-    val colorScheme = daybreakColorScheme(context, settings, darkTheme)
+    // Only these four settings decide the colours; any other settings change (a switch, the zoom) keeps the scheme,
+    // so the colours derived from it are not recomputed with it. The wallpaper colours come with a configuration change.
+    val colorScheme = remember(context, settings.dynamicColor, settings.accent, settings.amoledBlack, darkTheme) {
+        daybreakColorScheme(context, settings, darkTheme)
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -297,6 +301,12 @@ fun DaybreakTheme(
         fontScale = baseDensity.fontScale * settings.textScale.multiplier,
     )
 
+    val motionScheme = remember(settings.motionStyle) {
+        when (settings.motionStyle) {
+            MotionStyle.EXPRESSIVE -> MotionScheme.expressive()
+            MotionStyle.CALM -> MotionScheme.standard()
+        }
+    }
     val pressFeedback = remember(colorScheme.onSurface) { PressFeedback(colorScheme.onSurface) }
 
     CompositionLocalProvider(
@@ -307,10 +317,7 @@ fun DaybreakTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = when (settings.motionStyle) {
-                MotionStyle.EXPRESSIVE -> MotionScheme.expressive()
-                MotionStyle.CALM -> MotionScheme.standard()
-            },
+            motionScheme = motionScheme,
             shapes = DaybreakShapes,
             typography = Typography,
         ) {

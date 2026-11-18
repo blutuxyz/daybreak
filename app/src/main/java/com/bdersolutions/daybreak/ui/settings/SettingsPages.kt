@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.ui.components.localizedDate
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +60,7 @@ import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.outlined.EventBusy
@@ -341,6 +343,7 @@ fun AppearanceScreen(
                                         label = accentLabel(accent),
                                         selected = settings.accent == accent,
                                         onClick = { viewModel.setAccent(accent) },
+                                        modifier = Modifier.weight(1f),
                                     )
                                 }
                             }
@@ -629,6 +632,7 @@ fun SyncScreen(
                 message = error.toUserMessage(context),
                 actionLabel = retryLabel,
                 withDismissAction = true,
+                duration = SnackbarDuration.Long,
             )
             if (result == SnackbarResult.ActionPerformed) viewModel.syncNow()
         }
@@ -644,7 +648,7 @@ fun SyncScreen(
         if (syncStatus.lastSyncAt > 0L) {
             Instant.ofEpochMilli(syncStatus.lastSyncAt)
                 .atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy · HH:mm"))
+                .format(localizedDate("yMMMdHm"))
         } else {
             null
         }

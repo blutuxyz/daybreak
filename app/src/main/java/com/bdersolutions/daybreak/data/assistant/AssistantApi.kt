@@ -55,6 +55,31 @@ class AssistantApi(
         }
     }
 
+    /** The PowerPoint file of a deck (`POST /v1/slides`). The server builds it and keeps nothing. */
+    suspend fun slides(card: SlidesCard): SlidesResult = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("$base/v1/slides")
+            .header("Accept", SLIDES_MIME)
+            .header("X-Daybreak-Install", installId())
+            .withAccount()
+            .post(Slides.requestBody(card).toRequestBody(JSON))
+            .build()
+        try {
+            client.newCall(request).execute().use { response ->
+                val bytes = if (response.isSuccessful) response.body?.byteStream()?.readBytes() else null
+                when {
+                    bytes != null && bytes.isNotEmpty() -> SlidesResult.Ok(bytes)
+                    response.isSuccessful -> SlidesResult.Failed(AssistantFailure.UNAVAILABLE)
+                    else -> SlidesResult.Failed(AssistantProtocol.failureForStatus(response.code))
+                }
+            }
+        } catch (_: IOException) {
+            SlidesResult.Failed(AssistantFailure.OFFLINE)
+        } catch (_: IllegalArgumentException) {
+            SlidesResult.Failed(AssistantFailure.UNAVAILABLE)
+        }
+    }
+
     /** The models the server allows, or null when the assistant is off there (or unreachable). */
     suspend fun models(): AssistantModels? = withContext(Dispatchers.IO) {
         val request = Request.Builder().url("$url/models").header("Accept", "application/json")
@@ -131,4 +156,14 @@ class AssistantApi(
     private companion object {
         val JSON = "application/json; charset=utf-8".toMediaType()
     }
+}
+
+/** The media type of a .pptx file. */
+const val SLIDES_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+/** What asking the server for a deck's file gave. */
+sealed interface SlidesResult {
+    class Ok(val bytes: ByteArray) : SlidesResult
+
+    data class Failed(val reason: AssistantFailure) : SlidesResult
 }
