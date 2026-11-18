@@ -501,6 +501,8 @@
     <string name="messages_from">Von</string>
     <string name="messages_to">An</string>
     <string name="messages_unread">Ungelesen</string>
+    <string name="a11y_expanded">Aufgeklappt</string>
+    <string name="a11y_collapsed">Zugeklappt</string>
     <string name="messages_attachments">Anhänge</string>
     <string name="messages_attachments_hint">Tippen, um die Datei herunterzuladen und zu öffnen.</string>
     <string name="messages_attachment_unsupported">Diesen Anhang kann die App nicht laden. Öffne ihn in WebUntis.</string>

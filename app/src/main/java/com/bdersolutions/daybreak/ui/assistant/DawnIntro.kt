@@ -242,9 +242,9 @@ private fun AnswerScreenGraphic(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(28.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(colors.surfaceContainerLow)
-            .border(1.dp, colors.outlineVariant, RoundedCornerShape(28.dp))
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.large)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

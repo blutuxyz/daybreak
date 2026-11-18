@@ -30,7 +30,9 @@ export function unescapeAndroid(raw) {
 }
 
 /** The legal sections of one `strings.xml`, in [LEGAL_KEYS] order. Throws when a section is missing. */
-export function legalSectionsFromStrings(xml) {
+export function legalSectionsFromStrings(rawXml) {
+  // A strings.xml checked out with CRLF line endings must give the same text as one with LF.
+  const xml = rawXml.replace(/\r\n/g, '\n');
   const found = new Map();
   const pattern = /<string name="legal_([a-z]+)_(title|body)">([\s\S]*?)<\/string>/g;
   for (const match of xml.matchAll(pattern)) {

@@ -1,5 +1,9 @@
 package com.bdersolutions.daybreak.ui.absences
 
+import com.bdersolutions.daybreak.ui.components.onColorFor
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
 import com.bdersolutions.daybreak.ui.components.pressTint
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.TextButton
@@ -239,6 +243,7 @@ internal fun AbsenceCategorySheets(
         )
     }
 
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = { onRequest(null) },
         sheetState = sheetState,
@@ -341,7 +346,7 @@ private fun PageDots(
                 modifier = Modifier
                     .size(20.dp)
                     .clip(CircleShape)
-                    .clickable { onSelect(index) },
+                    .clickable(onClick = hapticClick(HapticEvent.SELECT) { onSelect(index) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -378,7 +383,7 @@ private fun CategoryCard(
         else -> MaterialTheme.colorScheme.primary
     }
     val progress by animateFloatAsState(
-        targetValue = if (usage == null) 0f else (amount / max).toFloat().coerceIn(0f, 1f),
+        targetValue = if (usage == null || max <= 0) 0f else (amount / max).toFloat().coerceIn(0f, 1f),
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "categoryProgress",
     )
@@ -573,7 +578,7 @@ private fun SubjectTile(
     val reveal by rememberStaggeredReveal(key = subject, index = index, staggerMillis = 18)
 
     val accent = tone.accent
-    val readable = if (accent.luminance() > 0.3f) Color(0xDE000000) else Color.White
+    val readable = onColorFor(accent)
     val container by animateColorAsState(
         targetValue = if (selected) accent else lerp(scheme.surfaceContainerHigh, accent, 0.22f),
         animationSpec = motion.fastEffectsSpec(),
@@ -727,7 +732,7 @@ private fun CategoryForm(
                         index = index,
                         selected = subject.equals(option, ignoreCase = true),
                         taken = option.lowercase() in takenSubjects,
-                        onClick = { subject = option },
+                        onClick = hapticClick(HapticEvent.SELECT) { subject = option },
                     )
                 }
             }
@@ -920,7 +925,7 @@ private fun ManageContent(
         keyOf = { it.id },
         onCommit = { ordered -> onReorder(ordered.map { it.id }) },
     )
-    var confirmingId by remember { mutableStateOf<String?>(null) }
+    var confirmingId by rememberSaveable { mutableStateOf<String?>(null) }
     val removing = remember { mutableStateListOf<String>() }
     val prepareJobs = remember { mutableMapOf<String, Job>() }
 
@@ -1229,7 +1234,7 @@ private fun DeleteConfirmation(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(
-                onClick = onCancel,
+                onClick = hapticClick(onClick = onCancel),
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp),
@@ -1238,7 +1243,7 @@ private fun DeleteConfirmation(
                 Text(stringResource(R.string.action_cancel))
             }
             Button(
-                onClick = onConfirm,
+                onClick = hapticClick(onClick = onConfirm),
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp),

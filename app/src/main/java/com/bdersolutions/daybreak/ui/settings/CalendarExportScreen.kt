@@ -1,5 +1,13 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.ui.components.rememberLastNonNull
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.OutlinedButton
 import com.bdersolutions.daybreak.ui.components.Button
 import android.content.ActivityNotFoundException
@@ -104,7 +112,7 @@ fun CalendarExportScreen(
                         ),
                         supporting = null,
                         selected = range == option,
-                        onClick = { range = option },
+                        onClick = hapticClick(HapticEvent.SELECT) { range = option },
                     )
                 }
             }
@@ -112,7 +120,7 @@ fun CalendarExportScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 Button(
-                    onClick = { export(open = true) },
+                    onClick = hapticClick { export(open = true) },
                     enabled = !working,
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -124,16 +132,20 @@ fun CalendarExportScreen(
                     }
                 }
                 OutlinedButton(
-                    onClick = { export(open = false) },
+                    onClick = hapticClick { export(open = false) },
                     enabled = !working,
                     shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) {
                     Text(stringResource(R.string.calendar_export_share))
                 }
-                error?.let {
+                AnimatedVisibility(
+                    visible = error != null,
+                    enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                ) {
                     Text(
-                        text = it,
+                        text = rememberLastNonNull(error).orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )

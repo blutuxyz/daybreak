@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.assistant
 
+import androidx.compose.animation.core.animateFloatAsState
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color as AndroidColor
@@ -64,6 +65,8 @@ internal fun MathText(
             drawn = true
         }
     }
+    // The drawn formula fades in over the placeholder instead of replacing it in one frame.
+    val shownAlpha by animateFloatAsState(if (drawn) 1f else 0f, label = "mathAlpha")
     Box(modifier = modifier.fillMaxWidth()) {
         if (!drawn) placeholder()
         AndroidView(
@@ -111,7 +114,7 @@ internal fun MathText(
                 view.destroy()
             },
             update = { view ->
-                view.alpha = if (drawn) 1f else 0f
+                view.alpha = shownAlpha
                 val state = view.tag as PageState
                 if (state.html != html) {
                     state.html = html

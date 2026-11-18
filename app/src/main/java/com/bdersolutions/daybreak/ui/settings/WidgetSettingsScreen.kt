@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.ui.components.warningContainerColor
+import com.bdersolutions.daybreak.ui.components.warningAccentColor
 import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.FilledTonalButton
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -179,6 +181,7 @@ fun WidgetSettingsScreen(
                 ) {
                     PercentSlider(
                         value = widget.backgroundOpacity,
+                        label = stringResource(R.string.widget_settings_background),
                         range = 0..100,
                         step = WidgetSettings.OPACITY_STEP,
                         onValueChange = { value -> viewModel.updateWidget { it.copy(backgroundOpacity = value) } },
@@ -263,7 +266,7 @@ private fun ThemeTile(
     val content = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(container)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .padding(vertical = 12.dp),
@@ -335,16 +338,16 @@ private fun WidgetPreview(settings: AppSettings, lessons: List<UntisLesson>) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(backdrop)
             .padding(18.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.medium,
             color = scheme.surfaceContainer.copy(alpha = opacity),
             modifier = Modifier
                 .fillMaxWidth()
-                .border(0.5.dp, scheme.outlineVariant.copy(alpha = 0.3f * opacity), RoundedCornerShape(24.dp)),
+                .border(0.5.dp, scheme.outlineVariant.copy(alpha = 0.3f * opacity), MaterialTheme.shapes.medium),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -405,7 +408,7 @@ private fun PreviewRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 36.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.extraSmall)
             .background(if (current) scheme.primaryContainer else Color.Transparent)
             .padding(horizontal = if (current) 6.dp else 2.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -449,12 +452,12 @@ private fun PreviewRow(
         } else if (row.lesson.hasSubstitution) {
             Text(
                 text = stringResource(if (row.lesson.hasRoomChange) R.string.lesson_room_short else R.string.lesson_substitution_short),
-                color = if (dark) Color(0xFFFFB35C) else Color(0xFFC45A00),
+                color = warningAccentColor(dark),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (dark) Color(0xFF5A3200) else Color(0xFFFFE0C2))
+                    .background(warningContainerColor(dark))
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
@@ -509,7 +512,8 @@ private fun WidgetSwitchRow(
         icon = icon,
         title = title,
         subtitle = subtitle,
-        trailing = { SpringSwitch(checked = checked, onCheckedChange = onCheckedChange) },
+        checked = checked,
+        onCheckedChange = onCheckedChange,
     )
 }
 

@@ -94,6 +94,8 @@
     <string name="v2_account_webuntis_empty">Noch kein WebUntis-Konto verbunden.</string>
     <string name="v2_account_webuntis_this">Mit diesem Handy verbunden</string>
     <string name="v2_account_unbind">Verbindung lösen</string>
+    <string name="v2_account_unbind_title">Verbindung lösen?</string>
+    <string name="v2_account_unbind_body">„%1$s“ wird von deinem Daybreak-Konto getrennt. Du kannst es später wieder verbinden, solange ein Platz frei ist.</string>
     <string name="v2_account_bind">Dieses WebUntis-Konto verbinden</string>
     <string name="v2_account_webuntis_full">Alle drei Plätze sind belegt</string>
     <string name="v2_account_bind_title">WebUntis-Konto verbinden</string>

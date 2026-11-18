@@ -2,6 +2,7 @@
 
 package com.bdersolutions.daybreak.ui.update
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -196,7 +197,7 @@ fun UpdateAvailableScreen(
                 if (choosing) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Button(
-                            onClick = onDownload,
+                            onClick = hapticClick(onClick = onDownload),
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -219,7 +220,7 @@ fun UpdateAvailableScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = hapticClick(onClick = onLater), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.v2_update_later))
             }
             Text(

@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.messages
 
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.bdersolutions.daybreak.ui.components.localizedDate
@@ -112,8 +114,8 @@ fun MessagesScreen(
     ) {
         if (viewModel.sendEnabled) item(key = "new") {
             FilledTonalButton(
-                onClick = viewModel::openCompose,
-                modifier = Modifier.fillMaxWidth().height(48.dp).padding(bottom = 0.dp),
+                onClick = hapticClick(onClick = viewModel::openCompose),
+                modifier = Modifier.fillMaxWidth().height(52.dp).padding(bottom = 0.dp),
             ) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -127,7 +129,7 @@ fun MessagesScreen(
                 folders.forEachIndexed { index, folder ->
                     SegmentedButton(
                         selected = state.folder == folder,
-                        onClick = { viewModel.select(folder) },
+                        onClick = hapticClick(HapticEvent.SELECT) { viewModel.select(folder) },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = folders.size),
                     ) {
                         Text(stringResource(folder.label), maxLines = 1)
@@ -140,24 +142,26 @@ fun MessagesScreen(
         val error = list.error
         when {
             list.loading -> item(key = "loading") {
-                Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.animateItem().fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
 
             error != null -> item(key = "error") {
-                ErrorBlock(message = error.toUserMessage(context), onRetry = { viewModel.load() })
+                Box(Modifier.animateItem()) { ErrorBlock(message = error.toUserMessage(context), onRetry = { viewModel.load() }) }
             }
 
-            list.mails.isEmpty() -> item(key = "empty") { EmptyText(state.folder.emptyText) }
+            list.mails.isEmpty() -> item(key = "empty") { Box(Modifier.animateItem()) { EmptyText(state.folder.emptyText) } }
 
             else -> items(list.mails, key = { "mail-${state.folder}-${it.id}" }) { mail ->
+                Box(Modifier.animateItem()) {
                 MailCard(
                     mail = mail,
                     folder = state.folder,
                     locale = locale,
-                    onClick = { viewModel.open(mail) },
+                    onClick = hapticClick { viewModel.open(mail) },
                 )
+                }
             }
         }
     }
@@ -425,6 +429,7 @@ private fun ComposeSheet(
     val context = LocalContext.current
     // The form needs the keyboard, so the sheet opens at full height; a half-open sheet only gets in the way.
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = { if (!form.sending) onDismiss() },
         sheetState = sheetState,
@@ -457,7 +462,7 @@ private fun ComposeSheet(
                 form.loadingRecipients -> CircularProgressIndicator(modifier = Modifier.size(28.dp))
                 recipientsError != null -> {
                     Text(recipientsError.toUserMessage(context), color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetryRecipients) { Text(stringResource(R.string.action_retry)) }
+                    TextButton(onClick = hapticClick(onClick = onRetryRecipients)) { Text(stringResource(R.string.action_retry)) }
                 }
                 else -> {
                     listOf(
@@ -476,7 +481,7 @@ private fun ComposeSheet(
                                 people.forEach { person ->
                                     FilterChip(
                                         selected = form.recipient?.userId == person.userId,
-                                        onClick = { onPick(person) },
+                                        onClick = hapticClick(HapticEvent.SELECT) { onPick(person) },
                                         enabled = !form.sending,
                                         shape = CircleShape,
                                         label = { Text(person.name) },
@@ -510,7 +515,7 @@ private fun ComposeSheet(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.messages_text)) },
                 // A tall field cannot be a full pill, so it gets a large corner radius instead.
-                shape = RoundedCornerShape(28.dp),
+                shape = MaterialTheme.shapes.large,
                 minLines = 5,
                 enabled = !form.sending,
             )
@@ -531,7 +536,7 @@ private fun ComposeSheet(
             }
             Spacer(Modifier.height(16.dp))
             Button(
-                onClick = onSend,
+                onClick = hapticClick(onClick = onSend),
                 enabled = form.canSend,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {
@@ -550,7 +555,7 @@ private fun ComposeSheet(
                 TextButton(onClick = onConfirm) { Text(stringResource(R.string.messages_send)) }
             },
             dismissButton = {
-                TextButton(onClick = onDismissConfirm) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = hapticClick(onClick = onDismissConfirm)) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

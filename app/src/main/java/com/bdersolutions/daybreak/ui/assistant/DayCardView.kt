@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.assistant
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -171,9 +172,9 @@ private fun LessonRow(entry: DayCard.Entry, current: Boolean, past: Boolean, onC
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.extraSmall)
             .background(if (current) colors.primaryContainer.copy(alpha = 0.45f) else Color.Transparent)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = hapticClick(onClick = onClick)) else Modifier)
             .alpha(if (past && !current) 0.55f else 1f)
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {

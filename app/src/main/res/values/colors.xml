@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="daybreak_window_background">#F8F9FF</color>
-    <color name="purple_200">#FFA6C8FF</color>
-    <color name="purple_500">#FF315A92</color>
-    <color name="purple_700">#FF003061</color>
-    <color name="teal_200">#FFBCC7DC</color>
-    <color name="teal_700">#FF3C4858</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 </resources>

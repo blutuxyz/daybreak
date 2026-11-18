@@ -1,5 +1,10 @@
 package com.bdersolutions.daybreak.ui.login
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.bdersolutions.daybreak.ui.components.rememberLastNonNull
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.IconButton
@@ -221,7 +226,7 @@ fun LoginScreen(
                     .graphicsLayer { alpha = revealSun },
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = { viewModel.setLanguage(switchLanguage) }) {
+                TextButton(onClick = hapticClick { viewModel.setLanguage(switchLanguage) }) {
                     Icon(
                         Icons.Outlined.Language,
                         contentDescription = null,
@@ -339,14 +344,24 @@ fun LoginScreen(
                 }
             }
 
-            state.error?.let { failure ->
-                Spacer(Modifier.height(14.dp))
-                Box(
-                    modifier = Modifier.graphicsLayer {
-                        translationX = errorShake.value
-                    },
-                ) {
-                    LoginErrorCard(failure = failure, detail = state.errorDetail)
+            val shownFailure = rememberLastNonNull(state.error)
+            val shownDetail = rememberLastNonNull(state.errorDetail)
+            AnimatedVisibility(
+                visible = state.error != null,
+                enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            ) {
+                shownFailure?.let { failure ->
+                    Column {
+                        Spacer(Modifier.height(14.dp))
+                        Box(
+                            modifier = Modifier.graphicsLayer {
+                                translationX = errorShake.value
+                            },
+                        ) {
+                            LoginErrorCard(failure = failure, detail = if (state.error != null) state.errorDetail else shownDetail)
+                        }
+                    }
                 }
             }
 
@@ -379,11 +394,11 @@ fun LoginScreen(
                         pressedRadius = 14.dp,
                     )
                     Button(
-                        onClick = viewModel::submit,
+                        onClick = hapticClick(onClick = viewModel::submit),
                         enabled = canSubmit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
+                            .height(52.dp),
                         shape = RoundedCornerShape(submitCorner),
                         interactionSource = submitInteraction,
                         colors = if (state.mode == LoginMode.QR) {
@@ -446,7 +461,7 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.Center,
             ) {
                 TextButton(
-                    onClick = {
+                    onClick = hapticClick {
                         when {
                             state.mode != LoginMode.QR -> {
                                 viewModel.onModeChange(LoginMode.QR)
@@ -612,7 +627,7 @@ private fun QrFields(
             pressedRadius = 14.dp,
         )
         Button(
-            onClick = { startQrScanner(context, viewModel) },
+            onClick = hapticClick { startQrScanner(context, viewModel) },
             enabled = !state.loading,
             modifier = Modifier
                 .fillMaxWidth()
@@ -674,14 +689,14 @@ private fun QrFields(
             singleLine = false,
             minLines = 2,
             maxLines = 4,
-            shape = RoundedCornerShape(28.dp),
+            shape = MaterialTheme.shapes.large,
             visualTransformation = if (state.showQrSecret) {
                 VisualTransformation.None
             } else {
                 PasswordVisualTransformation()
             },
             trailingIcon = {
-                IconButton(onClick = viewModel::toggleShowQrSecret) {
+                IconButton(onClick = hapticClick(onClick = viewModel::toggleShowQrSecret)) {
                     Icon(
                         if (state.showQrSecret) {
                             Icons.Outlined.VisibilityOff
@@ -762,7 +777,7 @@ private fun ManualFields(
                 PasswordVisualTransformation()
             },
             trailingIcon = {
-                IconButton(onClick = viewModel::toggleShowSecret) {
+                IconButton(onClick = hapticClick(onClick = viewModel::toggleShowSecret)) {
                     Icon(
                         if (state.showSecret) {
                             Icons.Outlined.VisibilityOff
@@ -824,7 +839,7 @@ private fun PasswordFields(
                 PasswordVisualTransformation()
             },
             trailingIcon = {
-                IconButton(onClick = viewModel::toggleShowPassword) {
+                IconButton(onClick = hapticClick(onClick = viewModel::toggleShowPassword)) {
                     Icon(
                         if (state.showPassword) {
                             Icons.Outlined.VisibilityOff
@@ -917,7 +932,7 @@ private fun LoginErrorCard(failure: LoginFailure, detail: String?) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.errorContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -993,7 +1008,7 @@ private fun StudentPickerSheet(
             }
             Spacer(Modifier.height(10.dp))
             TextButton(
-                onClick = onCancelled,
+                onClick = hapticClick(onClick = onCancelled),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.action_cancel))

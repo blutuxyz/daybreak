@@ -2,6 +2,8 @@
 
 package com.bdersolutions.daybreak.ui.account
 
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -199,16 +201,17 @@ fun CreateOrRestorePanel(
 
 @Composable
 fun BusyText(busy: Boolean, text: String) {
-    val alpha by animateFloatAsState(if (busy) 1f else 0f, label = "busyAlpha")
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (busy) {
-            CircularProgressIndicator(
-                strokeWidth = 2.dp,
-                modifier = Modifier
-                    .size(18.dp)
-                    .graphicsLayer { this.alpha = alpha },
-            )
-            Spacer(Modifier.size(10.dp))
+        // The spinner grows in at the start of the text (and the text slides over) instead of the text jumping.
+        AnimatedVisibility(
+            visible = busy,
+            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(10.dp))
+            }
         }
         Text(text)
     }

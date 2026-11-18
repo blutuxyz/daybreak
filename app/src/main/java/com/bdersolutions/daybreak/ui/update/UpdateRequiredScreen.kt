@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.update
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Surface
 import android.app.Activity
@@ -159,7 +160,7 @@ fun UpdateRequiredScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = hapticClick(onClick = onClose), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.update_required_close))
             }
         }

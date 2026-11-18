@@ -230,14 +230,14 @@ private fun MessageActions(message: ChatMessage, canChange: Boolean, onEdit: () 
         horizontalArrangement = if (message.role == ChatRole.USER) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CopyButton(text = message.text, modifier = Modifier.size(32.dp), iconSize = 16.dp)
+        CopyButton(text = message.text, modifier = Modifier.size(44.dp), iconSize = 16.dp)
         if (canChange) {
             if (message.role == ChatRole.USER) {
-                IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
                     Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.assistant_edit_message), modifier = Modifier.size(16.dp))
                 }
             } else {
-                IconButton(onClick = onRegenerate, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onRegenerate, modifier = Modifier.size(44.dp)) {
                     Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.assistant_regenerate), modifier = Modifier.size(16.dp))
                 }
             }
@@ -759,7 +759,7 @@ private fun SuggestionRow(icon: ImageVector, text: String, onClick: () -> Unit) 
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.medium,
         color = colors.surfaceContainerLow,
         contentColor = colors.onSurface,
         border = BorderStroke(1.dp, colors.outlineVariant),
@@ -920,10 +920,10 @@ private fun AttachmentThumb(attachment: ChatAttachment, onRemove: (() -> Unit)? 
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(14.dp)),
+                    .clip(MaterialTheme.shapes.small),
             )
         } else {
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
                 Row(
                     modifier = Modifier
                         .height(64.dp)
@@ -1182,7 +1182,7 @@ private fun InputBar(
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = colors.secondaryContainer,
                     contentColor = colors.onSecondaryContainer,
                 ) {
@@ -1192,7 +1192,7 @@ private fun InputBar(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f).padding(top = 4.dp, bottom = 4.dp),
                         )
-                        IconButton(onClick = { descriptionHidden = true }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { descriptionHidden = true }, modifier = Modifier.size(44.dp)) {
                             Icon(
                                 Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.action_close),
@@ -1204,7 +1204,7 @@ private fun InputBar(
             }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = MaterialTheme.shapes.large,
                 color = colors.surfaceContainerHigh,
             ) {
                 Column(modifier = Modifier.padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)) {
@@ -1660,7 +1660,7 @@ private fun ThinkingSection(reasoning: String, thinking: Boolean) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.extraSmall)
                 .clickable(enabled = !thinking) { open = !open }
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1709,7 +1709,7 @@ private fun ThinkingSection(reasoning: String, thinking: Boolean) {
         }
         AnimatedVisibility(visible = !thinking && open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.padding(top = 4.dp),
             ) {

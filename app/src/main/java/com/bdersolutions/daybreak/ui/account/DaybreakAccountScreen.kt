@@ -2,6 +2,7 @@
 
 package com.bdersolutions.daybreak.ui.account
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -84,6 +85,8 @@ fun DaybreakAccountScreen(
     var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var binding by rememberSaveable { mutableStateOf(false) }
+    // The WebUntis account the student is about to remove: unbinding frees the slot but also drops its synced data link.
+    var unbinding by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(snapshot.signedIn) {
         if (snapshot.signedIn) viewModel.refresh()
@@ -186,7 +189,7 @@ fun DaybreakAccountScreen(
                     sharedWarning = state.sharedWarning,
                     error = state.error,
                     onBind = { binding = true },
-                    onUnbind = { slot -> viewModel.unbind(slot, session) },
+                    onUnbind = { slot -> unbinding = slot },
                     modifier = Modifier.animateItem(),
                 )
             }
@@ -218,6 +221,21 @@ fun DaybreakAccountScreen(
         }
     }
 
+    unbinding?.let { slotId ->
+        val label = snapshot.state?.webuntis.orEmpty().firstOrNull { it.id == slotId }?.label.orEmpty()
+        AlertDialog(
+            onDismissRequest = { unbinding = null },
+            title = { Text(stringResource(R.string.v2_account_unbind_title)) },
+            text = { Text(stringResource(R.string.v2_account_unbind_body, label)) },
+            confirmButton = {
+                TextButton(onClick = hapticClick {
+                    unbinding = null
+                    viewModel.unbind(slotId, session)
+                }) { Text(stringResource(R.string.v2_account_unbind)) }
+            },
+            dismissButton = { TextButton(onClick = hapticClick { unbinding = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
     if (binding && session != null) {
         var label by rememberSaveable { mutableStateOf(session.schoolName.take(40)) }
         AlertDialog(
@@ -309,10 +327,10 @@ private fun PlanCard(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (plan != Plan.PRO) {
-                    Button(elevation = null, onClick = onOpenPlans, shape = CircleShape) { Text(stringResource(R.string.v2_account_upgrade)) }
+                    Button(elevation = null, onClick = hapticClick(onClick = onOpenPlans), shape = CircleShape) { Text(stringResource(R.string.v2_account_upgrade)) }
                 }
                 if (plan != Plan.FREE) {
-                    FilledTonalButton(elevation = null, onClick = onManage, shape = CircleShape) { Text(stringResource(R.string.v2_plans_manage)) }
+                    FilledTonalButton(elevation = null, onClick = hapticClick(onClick = onManage), shape = CircleShape) { Text(stringResource(R.string.v2_plans_manage)) }
                 }
             }
         }
@@ -355,7 +373,7 @@ private fun WebUntisCard(
                     title = slot.label,
                     subtitle = if (slot.id == boundSlotId) stringResource(R.string.v2_account_webuntis_this) else null,
                     trailing = {
-                        IconButton(onClick = { onUnbind(slot.id) }, enabled = !busy) {
+                        IconButton(onClick = hapticClick { onUnbind(slot.id) }, enabled = !busy) {
                             Icon(Icons.Outlined.LinkOff, contentDescription = stringResource(R.string.v2_account_unbind))
                         }
                     },
@@ -365,7 +383,7 @@ private fun WebUntisCard(
         if (session != null && boundSlotId == null) {
             val full = slots.size >= MAX_SLOTS
             OutlinedButton(
-                onClick = onBind,
+                onClick = hapticClick(onClick = onBind),
                 enabled = !busy && !full,
                 shape = CircleShape,
                 modifier = Modifier.fillMaxWidth(),
@@ -425,11 +443,11 @@ private fun AnimatedSignOut(
                     )
                     Spacer(Modifier.height(12.dp))
                     // Full-width buttons stacked: the labels are long and must not wrap.
-                    Button(elevation = null, onClick = onConfirm, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
+                    Button(elevation = null, onClick = hapticClick(onClick = onConfirm), shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.v2_account_signout), maxLines = 1)
                     }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = onCancel, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = hapticClick(onClick = onCancel), shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel), maxLines = 1)
                     }
                 }
@@ -489,7 +507,7 @@ private fun AnimatedDeleteAccount(
                         Text(stringResource(R.string.v2_account_delete_now), maxLines = 1)
                     }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = onCancel, enabled = !busy, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = hapticClick(onClick = onCancel), enabled = !busy, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel), maxLines = 1)
                     }
                     // A plain text, not an ErrorLine: its own expand would run inside this panel's, two animations of one height.

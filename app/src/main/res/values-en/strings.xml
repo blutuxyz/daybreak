@@ -494,6 +494,8 @@
     <string name="messages_from">From</string>
     <string name="messages_to">To</string>
     <string name="messages_unread">Unread</string>
+    <string name="a11y_expanded">Expanded</string>
+    <string name="a11y_collapsed">Collapsed</string>
     <string name="messages_attachments">Attachments</string>
     <string name="messages_attachments_hint">Tap to download and open the file.</string>
     <string name="messages_attachment_unsupported">The app cannot load this attachment. Open it in WebUntis.</string>

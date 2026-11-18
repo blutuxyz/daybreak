@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.IconButton
 import com.bdersolutions.daybreak.ui.components.Surface
 import android.content.pm.ApplicationInfo
@@ -70,7 +72,7 @@ fun AboutScreen(
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings_about)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = hapticClick(HapticEvent.BACK, onBack)) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

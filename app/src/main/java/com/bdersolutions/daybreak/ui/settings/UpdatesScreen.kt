@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.FilledTonalButton
 import com.bdersolutions.daybreak.ui.components.Button
@@ -141,12 +144,8 @@ fun UpdatesScreen(
                     icon = Icons.Outlined.Autorenew,
                     title = stringResource(R.string.updates_auto_check),
                     subtitle = stringResource(R.string.updates_auto_check_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = settings.autoCheckUpdates,
-                            onCheckedChange = viewModel::setAutoCheckUpdates,
-                        )
-                    },
+                    checked = settings.autoCheckUpdates,
+                    onCheckedChange = viewModel::setAutoCheckUpdates,
                 )
             }
         }
@@ -425,7 +424,7 @@ private fun StatusActions(
             onClick = onCheck,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .height(52.dp),
         ) {
             Text(stringResource(R.string.updates_check_now))
         }
@@ -434,7 +433,7 @@ private fun StatusActions(
             onClick = onDownload,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .height(52.dp),
         ) {
             Text(stringResource(R.string.updates_download))
         }
@@ -467,7 +466,7 @@ private fun StatusActions(
                     onClick = onInstall,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(52.dp),
                 ) {
                     Text(stringResource(R.string.updates_install))
                 }
@@ -480,7 +479,7 @@ private fun StatusActions(
                     onClick = onAllowInstall,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(52.dp),
                 ) {
                     Text(stringResource(R.string.updates_allow_install))
                 }
@@ -497,7 +496,7 @@ private fun StatusActions(
                 onClick = retry,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(52.dp),
             ) {
                 Text(stringResource(R.string.action_retry))
             }
@@ -515,6 +514,7 @@ private fun ReleaseCard(
 ) {
     val motion = MaterialTheme.motionScheme
     var expanded by rememberSaveable(release.tag) { mutableStateOf(startExpanded) }
+    val stateText = stringResource(if (expanded) R.string.a11y_expanded else R.string.a11y_collapsed)
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = motion.defaultSpatialSpec(),
@@ -530,7 +530,8 @@ private fun ReleaseCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded }
+                    .clickable(onClick = hapticClick { expanded = !expanded })
+                    .semantics { stateDescription = stateText }
                     .padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

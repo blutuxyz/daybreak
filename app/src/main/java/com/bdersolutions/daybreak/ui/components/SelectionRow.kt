@@ -1,5 +1,16 @@
 package com.bdersolutions.daybreak.ui.components
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,23 +56,28 @@ fun SelectionRow(
         unselectedRadius = 16.dp,
         pressedRadius = 6.dp,
     )
-    val content = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    // The tint and the text colour glide to the new state instead of switching in one frame.
+    val content by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        animationSpec = effects,
+        label = "selectionContent",
+    )
+    val container by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        animationSpec = effects,
+        label = "selectionContainer",
+    )
     Surface(
         onClick = {
             if (!selected) haptics.perform(HapticEvent.SELECT)
             onClick()
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { this.selected = selected; role = Role.RadioButton },
         shape = RoundedCornerShape(corner),
-        color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
+        color = container,
         contentColor = content,
         interactionSource = interactionSource,
     ) {
@@ -87,7 +103,11 @@ fun SelectionRow(
                     )
                 }
             }
-            if (selected) {
+            AnimatedVisibility(
+                visible = selected,
+                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,

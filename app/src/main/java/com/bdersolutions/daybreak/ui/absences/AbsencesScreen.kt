@@ -1,5 +1,9 @@
 package com.bdersolutions.daybreak.ui.absences
 
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedVisibility
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.FilterChip
 import com.bdersolutions.daybreak.ui.components.Button
@@ -138,17 +142,24 @@ fun AbsencesScreen(
                 title = { Text(stringResource(R.string.absences_title)) },
                 subtitle = { Text(stringResource(R.string.absences_since, sinceText)) },
                 actions = {
-                    if (state is AbsencesUiState.Loaded) {
-                        if (categories.categories.isNotEmpty()) {
-                            IconButton(onClick = { sheet = CategorySheetRequest.Manage }) {
-                                Icon(
-                                    Icons.Outlined.Tune,
-                                    contentDescription = stringResource(R.string.absences_manage),
-                                )
-                            }
+                    // The actions scale and fade in once the list is there, instead of popping into the bar.
+                    val actionIn = scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.6f) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+                    val actionOut = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.6f) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                    AnimatedVisibility(
+                        visible = state is AbsencesUiState.Loaded && categories.categories.isNotEmpty(),
+                        enter = actionIn,
+                        exit = actionOut,
+                    ) {
+                        IconButton(onClick = hapticClick { sheet = CategorySheetRequest.Manage }) {
+                            Icon(
+                                Icons.Outlined.Tune,
+                                contentDescription = stringResource(R.string.absences_manage),
+                            )
                         }
+                    }
+                    AnimatedVisibility(visible = state is AbsencesUiState.Loaded, enter = actionIn, exit = actionOut) {
                         IconButton(
-                            onClick = {
+                            onClick = hapticClick {
                                 viewModel.loadSubjects()
                                 sheet = CategorySheetRequest.New
                             },
@@ -209,7 +220,7 @@ fun AbsencesScreen(
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = viewModel::load) {
+                    Button(onClick = hapticClick(onClick = viewModel::load)) {
                         Text(stringResource(R.string.action_retry))
                     }
                 }
@@ -280,7 +291,7 @@ private fun AbsenceList(
             .fillMaxSize()
             .padding(contentPadding),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "summary") {
             AbsenceSummaryPager(
@@ -320,7 +331,7 @@ private fun AbsenceList(
                     }
                     FilterChip(
                         selected = filter == option,
-                        onClick = { filter = option },
+                        onClick = hapticClick(HapticEvent.SELECT) { filter = option },
                         label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = name, maxLines = 1)
@@ -521,9 +532,9 @@ private fun DateHeader(date: LocalDate, modifier: Modifier = Modifier) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 4.dp, top = 8.dp),
+        modifier = modifier.padding(start = 4.dp, top = 12.dp, bottom = 2.dp),
     )
 }
 
@@ -557,8 +568,8 @@ private fun AbsenceCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -616,7 +627,7 @@ private fun ExcuseBadge(excused: Boolean) {
         MaterialTheme.colorScheme.onErrorContainer
     }
     Surface(
-        shape = RoundedCornerShape(9.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = container,
         contentColor = content,
     ) {

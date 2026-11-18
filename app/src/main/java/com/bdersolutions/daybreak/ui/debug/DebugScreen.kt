@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.debug
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.IconButton
@@ -79,7 +82,7 @@ fun DebugScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var showClearDialog by remember { mutableStateOf(false) }
+    var showClearDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -89,7 +92,7 @@ fun DebugScreen(
             TopAppBar(
                 title = { Text(context.getString(R.string.debug_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = hapticClick(HapticEvent.BACK, onBack)) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = context.getString(R.string.action_back),
@@ -98,7 +101,7 @@ fun DebugScreen(
                 },
                 actions = {
                     if (entries.isNotEmpty()) {
-                        IconButton(onClick = { showClearDialog = true }) {
+                        IconButton(onClick = hapticClick { showClearDialog = true }) {
                             Icon(
                                 Icons.Outlined.DeleteOutline,
                                 contentDescription = context.getString(R.string.debug_clear),
@@ -181,7 +184,7 @@ fun DebugScreen(
             text = { Text(context.getString(R.string.debug_clear_message)) },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = hapticClick {
                         showClearDialog = false
                         viewModel.clear()
                     },
@@ -190,7 +193,7 @@ fun DebugScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
+                TextButton(onClick = hapticClick { showClearDialog = false }) {
                     Text(context.getString(R.string.action_cancel))
                 }
             },
@@ -225,7 +228,7 @@ private fun RawLogCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onCopy) {
+                IconButton(onClick = hapticClick(onClick = onCopy)) {
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = context.getString(R.string.debug_copy),
@@ -251,7 +254,7 @@ private fun RawLogCard(
                 )
             }
             if (entry.body.length > 400) {
-                TextButton(onClick = { expanded = !expanded }) {
+                TextButton(onClick = hapticClick { expanded = !expanded }) {
                     Text(
                         context.getString(
                             if (expanded) R.string.debug_show_less else R.string.debug_show_more,
@@ -335,7 +338,7 @@ private fun ProbeCard(
                 pressedRadius = 10.dp,
             )
             Button(
-                onClick = onRun,
+                onClick = hapticClick(onClick = onRun),
                 enabled = !running,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(runCorner),

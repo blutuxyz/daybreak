@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.localizedDate
 import com.bdersolutions.daybreak.ui.components.IconButton
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -82,6 +84,7 @@ internal fun LessonSearchSheet(
 
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -105,7 +108,7 @@ internal fun LessonSearchSheet(
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
+                        IconButton(onClick = hapticClick { query = "" }) {
                             Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.target_clear_search))
                         }
                     }
@@ -125,13 +128,13 @@ internal fun LessonSearchSheet(
                     if (upcoming.isNotEmpty()) {
                         item(key = "h-up") { SectionTitle(stringResource(R.string.search_upcoming)) }
                         items(upcoming, key = { "u${it.lesson.id}-${it.lesson.date}-${it.lesson.start}" }) { hit ->
-                            HitRow(hit, dateFormat, isNext = hit === upcoming.first(), onClick = { onSelect(hit.lesson.date) })
+                            HitRow(hit, dateFormat, isNext = hit === upcoming.first(), onClick = hapticClick { onSelect(hit.lesson.date) })
                         }
                     }
                     if (past.isNotEmpty()) {
                         item(key = "h-past") { SectionTitle(stringResource(R.string.search_past)) }
                         items(past, key = { "p${it.lesson.id}-${it.lesson.date}-${it.lesson.start}" }) { hit ->
-                            HitRow(hit, dateFormat, isNext = false, onClick = { onSelect(hit.lesson.date) })
+                            HitRow(hit, dateFormat, isNext = false, onClick = hapticClick { onSelect(hit.lesson.date) })
                         }
                     }
                 }

@@ -1,5 +1,7 @@
 package com.bdersolutions.daybreak.ui.assistant
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -143,8 +145,8 @@ private fun MoreToggle(hidden: Int, expanded: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(horizontal = 12.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onToggle)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(onClick = hapticClick(HapticEvent.SELECT, onToggle))
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -238,11 +240,12 @@ private fun ExamRow(exam: ExamCard.Exam, today: LocalDate, locale: Locale, onOpe
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.small)
             // The row opens the exam's lesson in the timetable; its topic text expands on its own.
-            .clickable(enabled = onOpenLesson != null) {
-                onOpenLesson?.invoke(LessonFocus(exam.date, exam.start, exam.end, exam.subject))
-            }
+            .clickable(
+                enabled = onOpenLesson != null,
+                onClick = hapticClick { onOpenLesson?.invoke(LessonFocus(exam.date, exam.start, exam.end, exam.subject)) },
+            )
             .alpha(if (past) 0.6f else 1f)
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .animateContentSize(spring(dampingRatio = 0.9f, stiffness = 400f)),
@@ -251,7 +254,7 @@ private fun ExamRow(exam: ExamCard.Exam, today: LocalDate, locale: Locale, onOpe
         Column(
             modifier = Modifier
                 .width(52.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(tone.container)
                 .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -402,7 +405,7 @@ private fun StatTile(label: String, value: String, container: Color, content: Co
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(container)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
@@ -480,14 +483,19 @@ private fun SettingsChangeCardView(card: SettingsChangeCard) {
         ) {
             card.changes.forEach { change ->
                 Text(
-                    text = "${change.path}: ${change.from} → ${change.to}",
+                    text = "${readableSetting(change.path)}: ${change.from} → ${change.to}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (!card.undone) {
-                TextButton(onClick = { undo(card.callId) }) { Text(stringResource(R.string.assistant_settings_undo)) }
+                TextButton(onClick = hapticClick { undo(card.callId) }) { Text(stringResource(R.string.assistant_settings_undo)) }
             }
         }
     }
+}
+
+/** `display.dayScale` as "Display › Day scale": the card shows what changed, not the name of a field. */
+private fun readableSetting(path: String): String = path.split('.').joinToString(" › ") { part ->
+    part.replace(Regex("([a-z0-9])([A-Z])"), "$1 $2").lowercase().replaceFirstChar { it.uppercase() }
 }

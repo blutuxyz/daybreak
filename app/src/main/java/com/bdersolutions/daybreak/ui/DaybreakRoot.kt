@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui
 
+import androidx.compose.runtime.MutableState
 import com.bdersolutions.daybreak.ui.components.DaybreakBottomBar
 import com.bdersolutions.daybreak.ui.components.MainTab
 import com.bdersolutions.daybreak.ui.assistant.DawnIntroOverlay
@@ -423,7 +424,7 @@ private fun LoggedInContent(
     val accountViewModel: DaybreakAccountViewModel = viewModel(factory = DaybreakAccountViewModel.Factory(container))
     val account by accountViewModel.snapshot.collectAsStateWithLifecycle()
     val accountFlow by accountViewModel.state.collectAsStateWithLifecycle()
-    var plansFor by remember { mutableStateOf<PlansRequest?>(null) }
+    var plansFor by rememberPlansRequest()
     val plansLauncher = remember { PlansLauncher { feature -> plansFor = PlansRequest(feature) } }
     var trialDismissedAt by remember { mutableStateOf(container.accountPrefs.trialDismissedAt) }
     val trialPrompt = TrialOfferPolicy.prompt(
@@ -752,3 +753,18 @@ private val DestinationSaver = Saver<Destination?, String>(
         }
     },
 )
+
+/** Keeps the open plans sheet (and the feature that opened it) across a rotation or a recreated Activity. */
+private val PlansRequestSaver: Saver<MutableState<PlansRequest?>, Any> = Saver(
+    save = { state -> arrayListOf<String>().also { list -> state.value?.let { list += it.feature?.name.orEmpty() } } },
+    restore = { saved ->
+        val name = (saved as? List<*>)?.firstOrNull() as? String
+        mutableStateOf(
+            if (name == null) null else PlansRequest(name.takeIf { it.isNotEmpty() }?.let { runCatching { Entitlement.valueOf(it) }.getOrNull() }),
+        )
+    },
+)
+
+@Composable
+private fun rememberPlansRequest(): MutableState<PlansRequest?> =
+    rememberSaveable(saver = PlansRequestSaver) { mutableStateOf<PlansRequest?>(null) }

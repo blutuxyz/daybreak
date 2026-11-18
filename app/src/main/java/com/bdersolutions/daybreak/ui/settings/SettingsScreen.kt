@@ -1,5 +1,9 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Button
@@ -202,7 +206,7 @@ fun SettingsScreen(
         else -> stringResource(R.string.settings_updates_current, viewModel.currentVersionName)
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    var confirmingLogout by remember { mutableStateOf(false) }
+    var confirmingLogout by rememberSaveable { mutableStateOf(false) }
     val plans = LocalPlans.current
     val access by viewModel.access.collectAsStateWithLifecycle()
     val appTitle = LocalAppTitle.current
@@ -251,16 +255,14 @@ fun SettingsScreen(
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
-                subtitle = if (session != null) {
+                subtitle = session?.let { current ->
                     {
                         Text(
-                            text = session!!.studentName.ifBlank { session!!.displayName },
+                            text = current.studentName.ifBlank { current.displayName },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                } else {
-                    null
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -724,7 +726,7 @@ private fun LogoutConfirmation(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(
-                onClick = onCancel,
+                onClick = hapticClick(onClick = onCancel),
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp),
@@ -733,7 +735,7 @@ private fun LogoutConfirmation(
                 Text(stringResource(R.string.action_cancel))
             }
             Button(
-                onClick = onConfirm,
+                onClick = hapticClick(onClick = onConfirm),
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp),
@@ -979,6 +981,9 @@ internal fun SettingsRow(
     subtitleMaxLines: Int = 3,
     titleMaxLines: Int = 2,
     trailing: @Composable (() -> Unit)? = null,
+    /** A switch row: the whole row toggles, not only the small switch. Replaces [onClick] and [trailing]. */
+    checked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
 ) {
     val contentColor = if (destructive) {
         MaterialTheme.colorScheme.error
@@ -999,7 +1004,19 @@ internal fun SettingsRow(
     // items. The press feedback (tint and shrink, no ripple) comes from the theme's indication.
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHaptics.current
-    val clickModifier = if (onClick != null) {
+    val isSwitch = checked != null && onCheckedChange != null
+    val clickModifier = if (isSwitch) {
+        Modifier.toggleable(
+            value = checked == true,
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            role = androidx.compose.ui.semantics.Role.Switch,
+            onValueChange = { value ->
+                haptics.perform(if (value) HapticEvent.TOGGLE_ON else HapticEvent.TOGGLE_OFF)
+                onCheckedChange?.invoke(value)
+            },
+        )
+    } else if (onClick != null) {
         Modifier.clickable(
             interactionSource = interactionSource,
             indication = LocalIndication.current,
@@ -1052,7 +1069,11 @@ internal fun SettingsRow(
                 }
             }
         },
-        trailingContent = trailing,
+        trailingContent = if (isSwitch) {
+            { SpringSwitch(checked = checked == true, onCheckedChange = { onCheckedChange?.invoke(it) }) }
+        } else {
+            trailing
+        },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
@@ -1068,6 +1089,8 @@ internal fun PercentSlider(
     step: Int,
     onValueChange: (Int) -> Unit,
     enabled: Boolean = true,
+    /** What the slider sets, read out by TalkBack (the row title above it is a separate element). */
+    label: String? = null,
 ) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     val shown = dragging ?: value.toFloat()
@@ -1082,7 +1105,7 @@ internal fun PercentSlider(
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first) / step - 1,
             enabled = enabled,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         )
         Text(
             text = "${shown.roundToInt()} %",

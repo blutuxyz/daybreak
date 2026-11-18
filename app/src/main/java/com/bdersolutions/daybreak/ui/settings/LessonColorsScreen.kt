@@ -1,5 +1,11 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.rememberModalBottomSheetState
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
 import com.bdersolutions.daybreak.ui.components.FilledTonalButton
 import com.bdersolutions.daybreak.ui.components.IconButton
 import androidx.compose.animation.animateColorAsState
@@ -90,7 +96,6 @@ fun LessonColorsScreen(
     val colors = settings.lessonColors
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     val editingTarget = editing?.let { key -> targetFromKey(key) }
 
@@ -99,97 +104,72 @@ fun LessonColorsScreen(
     val examDefault = examAccent()
     val substitutionDefault = substitutionAccent()
 
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = scheme.surface,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.lesson_colors_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
+    // The same page frame as the other settings pages: title, back haptic, insets and spacing.
+    SettingsPageScaffold(
+        title = stringResource(R.string.lesson_colors_title),
+        onBack = onBack,
+        modifier = modifier,
+    ) {
+        item {
+            SettingsGroup {
+                FillCardRow(
+                    checked = colors.fillWholeCard,
+                    onCheckedChange = { checked ->
+                        viewModel.updateLessonColors { it.copy(fillWholeCard = checked) }
+                    },
+                )
+            }
+        }
+
+        item { SectionLabel(stringResource(R.string.lesson_colors_statuses)) }
+        item {
+            SettingsGroup {
+                ColorRow(
+                    title = stringResource(R.string.lesson_cancelled),
+                    color = colors.cancelledColor?.let { Color(it.toInt()) } ?: cancelledDefault,
+                    custom = colors.cancelledColor != null,
+                    onClick = { editing = keyOf(ColorTarget.Cancelled) },
+                )
+                SettingsDivider()
+                ColorRow(
+                    title = stringResource(R.string.exam_badge),
+                    color = colors.examColor?.let { Color(it.toInt()) } ?: examDefault,
+                    custom = colors.examColor != null,
+                    onClick = { editing = keyOf(ColorTarget.Exam) },
+                )
+                SettingsDivider()
+                ColorRow(
+                    title = stringResource(R.string.lesson_substitution),
+                    color = colors.substitutionColor?.let { Color(it.toInt()) } ?: substitutionDefault,
+                    custom = colors.substitutionColor != null,
+                    onClick = { editing = keyOf(ColorTarget.Substitution) },
+                )
+            }
+        }
+
+        item { SectionLabel(stringResource(R.string.lesson_colors_subjects)) }
+        if (subjects.isEmpty()) {
+            item {
+                Text(
+                    text = stringResource(R.string.lesson_colors_no_subjects),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+        } else {
+            item {
+                SettingsGroup {
+                    subjects.forEachIndexed { index, subject ->
+                        if (index > 0) SettingsDivider()
+                        val custom = colors.subjectColors[subject]
+                        ColorRow(
+                            title = subject,
+                            color = custom?.let { Color(it.toInt()) }
+                                ?: automaticSubjectColor(subject, scheme, dark, settings.subjectColorMode),
+                            custom = custom != null,
+                            onClick = { editing = keyOf(ColorTarget.Subject(subject)) },
                         )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = scheme.surface,
-                    scrolledContainerColor = scheme.surfaceContainer,
-                ),
-            )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item {
-                SettingsGroup {
-                    FillCardRow(
-                        checked = colors.fillWholeCard,
-                        onCheckedChange = { checked ->
-                            viewModel.updateLessonColors { it.copy(fillWholeCard = checked) }
-                        },
-                    )
-                }
-            }
-
-            item { SectionLabel(stringResource(R.string.lesson_colors_statuses)) }
-            item {
-                SettingsGroup {
-                    ColorRow(
-                        title = stringResource(R.string.lesson_cancelled),
-                        color = colors.cancelledColor?.let { Color(it.toInt()) } ?: cancelledDefault,
-                        custom = colors.cancelledColor != null,
-                        onClick = { editing = keyOf(ColorTarget.Cancelled) },
-                    )
-                    SettingsDivider()
-                    ColorRow(
-                        title = stringResource(R.string.exam_badge),
-                        color = colors.examColor?.let { Color(it.toInt()) } ?: examDefault,
-                        custom = colors.examColor != null,
-                        onClick = { editing = keyOf(ColorTarget.Exam) },
-                    )
-                    SettingsDivider()
-                    ColorRow(
-                        title = stringResource(R.string.lesson_substitution),
-                        color = colors.substitutionColor?.let { Color(it.toInt()) } ?: substitutionDefault,
-                        custom = colors.substitutionColor != null,
-                        onClick = { editing = keyOf(ColorTarget.Substitution) },
-                    )
-                }
-            }
-
-            item { SectionLabel(stringResource(R.string.lesson_colors_subjects)) }
-            if (subjects.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.lesson_colors_no_subjects),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
-                }
-            } else {
-                item {
-                    SettingsGroup {
-                        subjects.forEachIndexed { index, subject ->
-                            if (index > 0) SettingsDivider()
-                            val custom = colors.subjectColors[subject]
-                            ColorRow(
-                                title = subject,
-                                color = custom?.let { Color(it.toInt()) }
-                                    ?: automaticSubjectColor(subject, scheme, dark, settings.subjectColorMode),
-                                custom = custom != null,
-                                onClick = { editing = keyOf(ColorTarget.Subject(subject)) },
-                            )
-                        }
                     }
                 }
             }
@@ -296,7 +276,7 @@ private fun FillCardRow(
             )
         },
         trailingContent = {
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
+            SpringSwitch(checked = checked, onCheckedChange = onCheckedChange)
         },
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     )
@@ -346,7 +326,7 @@ private fun ColorRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(onClick = hapticClick(onClick = onClick)),
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     )
 }
@@ -363,8 +343,19 @@ private fun ColorSheet(
     onDismiss: () -> Unit,
 ) {
     val swatches = remember { lessonSwatchArgb() }
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    // A choice closes the sheet with its slide-down, then applies; removing the sheet at once made it vanish.
+    fun closeThen(action: () -> Unit) {
+        scope.launch {
+            sheetState.hide()
+            action()
+        }
+    }
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
@@ -386,7 +377,7 @@ private fun ColorSheet(
                         Swatch(
                             color = Color(argb.toInt()),
                             selected = argb == currentArgb,
-                            onClick = { onPick(argb) },
+                            onClick = hapticClick(HapticEvent.SELECT) { closeThen { onPick(argb) } },
                         )
                     }
                 }
@@ -394,7 +385,7 @@ private fun ColorSheet(
             }
             Spacer(Modifier.height(6.dp))
             FilledTonalButton(
-                onClick = onReset,
+                onClick = hapticClick { closeThen(onReset) },
                 enabled = currentArgb != null,
                 modifier = Modifier
                     .fillMaxWidth()

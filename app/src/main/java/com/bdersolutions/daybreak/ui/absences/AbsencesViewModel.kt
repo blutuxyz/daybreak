@@ -98,17 +98,18 @@ class AbsencesViewModel(
     ) { categories, absenceList, lessonSet, cache ->
         val lessons = lessonSet?.lessons.orEmpty() + cache.weeks.values.flatMap { it.lessons }
         val subjects = studentSubjects(lessons)
-        val ready = absenceList != null && lessonSet != null
+        val history = if (absenceList != null && lessonSet != null) absenceList to lessonSet.lessons else null
+        val ready = history != null
         CategoriesUiState(
             categories = categories,
             subjects = subjects,
-            usage = if (ready) {
-                categories.associate { it.id to countMissedLessons(absenceList!!, lessonSet!!.lessons, it.subject) }
+            usage = if (history != null) {
+                categories.associate { it.id to countMissedLessons(history.first, history.second, it.subject) }
             } else {
                 emptyMap()
             },
-            lessonsByAbsence = if (ready) {
-                categories.associate { it.id to missedLessonsByAbsence(absenceList!!, lessonSet!!.lessons, it.subject) }
+            lessonsByAbsence = if (history != null) {
+                categories.associate { it.id to missedLessonsByAbsence(history.first, history.second, it.subject) }
             } else {
                 emptyMap()
             },

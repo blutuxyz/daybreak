@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.legal
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.ui.components.Button
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -64,7 +65,7 @@ fun TermsGateScreen(
                 .padding(top = 4.dp, bottom = 16.dp),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { onLanguageChange(switchLanguage) }) {
+                TextButton(onClick = hapticClick { onLanguageChange(switchLanguage) }) {
                     Icon(
                         Icons.Outlined.Language,
                         contentDescription = null,
@@ -133,11 +134,11 @@ fun TermsGateScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = hapticClick(onClick = onAccept), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.legal_accept))
             }
             TextButton(
-                onClick = { context.findActivity()?.finishAffinity() },
+                onClick = hapticClick { context.findActivity()?.finishAffinity() },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.legal_decline))

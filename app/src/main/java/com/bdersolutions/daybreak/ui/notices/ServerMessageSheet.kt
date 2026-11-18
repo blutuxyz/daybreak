@@ -221,7 +221,7 @@ private fun MessageSheetContent(message: ServerMessage, notices: ServerNotices) 
                                 .size(76.dp)
                                 .scale(0.7f + 0.3f * picture.value)
                                 .alpha(picture.value.coerceIn(0f, 1f))
-                                .clip(RoundedCornerShape(24.dp))
+                                .clip(MaterialTheme.shapes.medium)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                             contentAlignment = Alignment.Center,
                         ) {

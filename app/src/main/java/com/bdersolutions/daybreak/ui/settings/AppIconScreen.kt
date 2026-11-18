@@ -1,5 +1,11 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -111,12 +117,21 @@ private fun IconOption(
             R.string.icon_style_bloom_desc,
         )
     }
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<androidx.compose.ui.graphics.Color>()
+    val container by androidx.compose.animation.animateColorAsState(
+        if (selected) scheme.primaryContainer else scheme.surfaceContainerLow, effects, label = "iconTileContainer",
+    )
+    val content by androidx.compose.animation.animateColorAsState(
+        if (selected) scheme.onPrimaryContainer else scheme.onSurface, effects, label = "iconTileContent",
+    )
     Surface(
-        onClick = onClick,
+        onClick = hapticClick(HapticEvent.SELECT, onClick),
         shape = MaterialTheme.shapes.large,
-        color = if (selected) scheme.primaryContainer else scheme.surfaceContainerLow,
-        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
+        color = container,
+        contentColor = content,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { this.selected = selected; role = Role.RadioButton },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),

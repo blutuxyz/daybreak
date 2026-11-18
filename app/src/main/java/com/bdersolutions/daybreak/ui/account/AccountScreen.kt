@@ -88,19 +88,19 @@ fun AccountScreen(
         val error = state.error
         when {
             state.loading -> item(key = "loading") {
-                Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.animateItem().fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
 
             error != null -> item(key = "error") {
-                ErrorBlock(message = error.toUserMessage(context), onRetry = viewModel::load)
+                Box(Modifier.animateItem()) { ErrorBlock(message = error.toUserMessage(context), onRetry = viewModel::load) }
             }
 
-            state.messages.isEmpty() -> item(key = "empty") { EmptyText(R.string.account_messages_empty) }
+            state.messages.isEmpty() -> item(key = "empty") { Box(Modifier.animateItem()) { EmptyText(R.string.account_messages_empty) } }
 
             else -> items(state.messages, key = { "msg-${it.id}" }) { message ->
-                ItemCard {
+                Box(Modifier.animateItem()) { ItemCard {
                     if (message.subject.isNotBlank()) {
                         Text(
                             // Notices are sometimes written in HTML; the subject stays one plain line.
@@ -117,6 +117,7 @@ fun AccountScreen(
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
+                }
                 }
             }
         }
@@ -159,7 +160,7 @@ private fun ClassServicesCard(url: String?) {
                 }
             },
             enabled = url != null,
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))

@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateContentSize
 import com.bdersolutions.daybreak.ui.components.Surface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +42,8 @@ internal fun NowNextCard(status: DayStatus, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            // The card grows and shrinks with its content (a phase change, the footer) instead of jumping.
+            modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -79,8 +83,14 @@ private fun NowContent(status: DayStatus) {
         DayPhase.IN_LESSON -> status.current?.let { run ->
             LessonText(run)
             Spacer(Modifier.height(4.dp))
+            // The status is recomputed about every 30 seconds; the bar glides to the new value instead of jumping.
+            val progress by animateFloatAsState(
+                targetValue = status.progress,
+                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                label = "lessonProgress",
+            )
             LinearProgressIndicator(
-                progress = { status.progress },
+                progress = { progress },
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(

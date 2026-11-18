@@ -251,7 +251,7 @@ internal fun PickerChip(
                 // edge and look hard. AbovePosition takes the padding into account, so the visible menu keeps its place.
                 Surface(
                     modifier = Modifier.padding(MENU_SHADOW_INSET),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = colors.surfaceContainerHigh,
                     tonalElevation = 3.dp,
                     shadowElevation = 8.dp,
@@ -293,7 +293,7 @@ private fun PickerRow(label: String, tag: String?, tagAlarm: Boolean, selected: 
             .fillMaxWidth()
             .padding(horizontal = 6.dp)
             .alpha(if (locked) 0.5f else 1f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(background)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 11.dp),
@@ -403,7 +403,7 @@ internal fun AttachMenu(
             ) {
                 Surface(
                     modifier = Modifier.padding(MENU_SHADOW_INSET),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = colors.surfaceContainerHigh,
                     tonalElevation = 3.dp,
                     shadowElevation = 8.dp,
@@ -437,7 +437,7 @@ private fun AttachRow(icon: ImageVector, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

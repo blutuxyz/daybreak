@@ -126,10 +126,10 @@ fun onColorFor(background: Color): Color =
 
 /** Warm accent used for room changes, independent of the wallpaper. */
 @Composable
-fun warningAccent(): Color {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (isDark) Color(0xFFFFB35C) else Color(0xFFC45A00)
-}
+fun warningAccent(): Color = warningAccentColor(dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+
+/** [warningAccent] for a given light or dark surface, for previews that draw their own theme (the widget). */
+fun warningAccentColor(dark: Boolean): Color = if (dark) Color(0xFFFFB35C) else Color(0xFFC45A00)
 
 /** Substitution colour: the user's choice, or the warm default. */
 @Composable
@@ -193,10 +193,9 @@ fun examContent(): Color {
 
 /** Slightly stronger orange container for badges. */
 @Composable
-fun warningContainer(): Color {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (isDark) Color(0xFF5A3200) else Color(0xFFFFE0C2)
-}
+fun warningContainer(): Color = warningContainerColor(dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+
+fun warningContainerColor(dark: Boolean): Color = if (dark) Color(0xFF5A3200) else Color(0xFFFFE0C2)
 
 @Composable
 fun AccentBadge(
@@ -207,7 +206,7 @@ fun AccentBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(9.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = containerColor,
     ) {
         Text(

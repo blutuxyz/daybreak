@@ -1,5 +1,8 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
+import com.bdersolutions.daybreak.data.haptics.HapticEvent
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.ui.components.pressTint
 import com.bdersolutions.daybreak.ui.components.SegmentedButton
 import com.bdersolutions.daybreak.ui.components.IconButton
@@ -160,6 +163,7 @@ fun TargetPickerSheet(
         }
     }
 
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -284,7 +288,7 @@ private fun PickContent(
                     enter = scaleIn() + fadeIn(),
                     exit = scaleOut() + fadeOut(),
                 ) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                    IconButton(onClick = hapticClick { onQueryChange("") }) {
                         Icon(
                             Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.target_clear_search),
@@ -344,7 +348,7 @@ private fun PickContent(
                         supporting = null,
                         selected = selected == TimetableTarget.Own,
                         favorite = null,
-                        onClick = { onChoose(TimetableTarget.Own) },
+                        onClick = hapticClick(HapticEvent.SELECT) { onChoose(TimetableTarget.Own) },
                         onToggleFavorite = null,
                         modifier = Modifier.animateItem(),
                     )
@@ -365,7 +369,7 @@ private fun PickContent(
                                 supporting = supportingText(element, typeLabels, showType = true),
                                 selected = isSelected(selected, element),
                                 favorite = true,
-                                onClick = { onChoose(TimetableTarget.Element(element)) },
+                                onClick = hapticClick(HapticEvent.SELECT) { onChoose(TimetableTarget.Element(element)) },
                                 onToggleFavorite = { onToggleFavorite(element) },
                                 modifier = Modifier.animateItem(),
                             )
@@ -384,7 +388,7 @@ private fun PickContent(
                             categoryTitles.forEachIndexed { index, title ->
                                 SegmentedButton(
                                     selected = category == index,
-                                    onClick = { onCategoryChange(index) },
+                                    onClick = hapticClick(HapticEvent.SELECT) { onCategoryChange(index) },
                                     shape = SegmentedButtonDefaults.itemShape(
                                         index = index,
                                         count = categoryTitles.size,
@@ -418,7 +422,7 @@ private fun PickContent(
                         supporting = supportingText(element, typeLabels, showType = search.isNotBlank()),
                         selected = isSelected(selected, element),
                         favorite = element.favoriteKey in favoriteKeys,
-                        onClick = { onChoose(TimetableTarget.Element(element)) },
+                        onClick = hapticClick(HapticEvent.SELECT) { onChoose(TimetableTarget.Element(element)) },
                         onToggleFavorite = { onToggleFavorite(element) },
                         modifier = Modifier.animateItem(),
                     )

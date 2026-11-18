@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.tutorial
 
+import androidx.compose.ui.semantics.Role
 import com.bdersolutions.daybreak.ui.components.TextButton
 import com.bdersolutions.daybreak.data.account.Entitlement
 import com.bdersolutions.daybreak.ui.account.LockedArea
@@ -433,8 +434,8 @@ private fun DemoDevice(step: TutorialStep, onAdvance: () -> Unit, settingsReposi
         modifier = Modifier
             .widthIn(max = 380.dp)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(32.dp))
-            .border(BorderStroke(1.dp, colors.outlineVariant), RoundedCornerShape(32.dp))
+            .clip(MaterialTheme.shapes.large)
+            .border(BorderStroke(1.dp, colors.outlineVariant), MaterialTheme.shapes.large)
             .background(colors.surfaceContainerLowest)
             .onGloballyPositioned { registry.root = it },
     ) {
@@ -675,7 +676,7 @@ private fun WelcomeScene() {
                         scaleY = s
                         translationY = (1f - s.coerceIn(0f, 1f)) * 40.dp.toPx()
                     }
-                    .clip(RoundedCornerShape(30.dp)),
+                    .clip(MaterialTheme.shapes.large),
             ) {
                 Image(painterResource(R.drawable.ic_launcher_background), contentDescription = null, modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f })
                 Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f })
@@ -792,7 +793,7 @@ private fun DayScene(step: TutorialStep, registry: SpotRegistry, onOpenLesson: (
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(container)
                         .clickable { if (index < demoDays.size) select(index) }
                         .padding(vertical = 6.dp),
@@ -844,7 +845,7 @@ private fun DayScene(step: TutorialStep, registry: SpotRegistry, onOpenLesson: (
 private fun NowNextCard(modifier: Modifier = Modifier) {
     val math = stringResource(R.string.tutorial_demo_math)
     val english = stringResource(R.string.tutorial_demo_english)
-    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+    Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.tutorial_demo_now), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -869,7 +870,7 @@ private fun LessonBlock(lesson: DemoLesson, modifier: Modifier = Modifier, onCli
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(if (lesson.cancelled) colors.surfaceContainerHigh else tone.container)
             .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -996,7 +997,7 @@ private fun BoxScope.DetailsSheet(open: Boolean, registry: SpotRegistry, onDismi
                 DetailRow(stringResource(R.string.tutorial_demo_room), "R201", stringResource(R.string.tutorial_demo_instead, "R102"))
                 DetailRow(stringResource(R.string.tutorial_demo_teacher), "KRA", stringResource(R.string.tutorial_demo_instead, "MÜL"))
                 Spacer(Modifier.height(8.dp))
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Text(
                         stringResource(R.string.tutorial_demo_info),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1056,7 +1057,7 @@ private fun WeekScene(registry: SpotRegistry) {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(MaterialTheme.shapes.small)
                 .spot(Target.WEEK_GRID, registry),
         ) {
             Column(
@@ -1094,9 +1095,9 @@ private fun WeekScene(registry: SpotRegistry) {
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(MaterialTheme.shapes.extraSmall)
                                         .background(if (cancelled) MaterialTheme.colorScheme.surfaceContainerHigh else tone.container)
-                                        .then(if (exam) Modifier.border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(10.dp)) else Modifier)
+                                        .then(if (exam) Modifier.border(2.dp, MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.extraSmall) else Modifier)
                                         .padding(4.dp),
                                 ) {
                                     Text(
@@ -1148,7 +1149,7 @@ private fun AbsencesScene(registry: SpotRegistry) {
                 .padding(horizontal = 12.dp)
                 .fillMaxWidth()
                 .spot(Target.ABSENCE_TOTAL, registry),
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
             Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1185,7 +1186,7 @@ private fun AbsencesScene(registry: SpotRegistry) {
                     modifier = Modifier
                         .padding(horizontal = 12.dp, vertical = 3.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1278,7 +1279,7 @@ private fun AssistantScene(registry: SpotRegistry) {
             modifier = Modifier
                 .padding(10.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1327,7 +1328,7 @@ private fun MoreScene(registry: SpotRegistry, onTutorial: () -> Unit) {
             modifier = Modifier
                 .padding(horizontal = 12.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             MockRow(Icons.Outlined.Palette, stringResource(R.string.settings_appearance))
@@ -1343,7 +1344,7 @@ private fun MoreScene(registry: SpotRegistry, onTutorial: () -> Unit) {
             modifier = Modifier
                 .padding(horizontal = 12.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             MockRow(
@@ -1534,7 +1535,7 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
                 haptics.perform(if (on) HapticEvent.TOGGLE_ON else HapticEvent.TOGGLE_OFF)
                 settingsRepository.setShowNowNext(on)
             },
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Row(modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1583,7 +1584,7 @@ private fun AppearanceScene(settingsRepository: SettingsRepository) {
 /** What the choices look like: the demo day's start, with the "Now and next" card on top when it is on. */
 @Composable
 private fun AppearancePreview(showNowNext: Boolean) {
-    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AnimatedVisibility(
                 visible = showNowNext,
@@ -1631,8 +1632,8 @@ private fun ChoiceTile(
     val ring by animateColorAsState(if (selected) colors.primary else colors.outlineVariant, spring(stiffness = 500f), label = "tileRing")
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -1648,8 +1649,8 @@ private fun ChoiceTile(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(if (selected) 2.5.dp else 1.dp, ring, RoundedCornerShape(14.dp)),
+                    .clip(MaterialTheme.shapes.small)
+                    .border(if (selected) 2.5.dp else 1.dp, ring, MaterialTheme.shapes.small),
             ) { picture() }
             androidx.compose.animation.AnimatedVisibility(
                 visible = selected,
@@ -1698,8 +1699,8 @@ private fun ColorDot(
     Column(
         modifier = Modifier
             .widthIn(min = 58.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
 import com.bdersolutions.daybreak.ui.components.TextButton
 import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.Arrangement
@@ -102,6 +103,7 @@ internal fun LicensesScreen(onBack: () -> Unit) {
                 .split(Regex("\\n\\s*\\n"))
                 .joinToString("\n\n") { paragraph -> paragraph.lines().joinToString(" ") { it.trim() } }
         }
+        SheetOpenHaptic()
         ModalBottomSheet(onDismissRequest = { open = null }) {
             Column(
                 modifier = Modifier

@@ -1,5 +1,13 @@
 package com.bdersolutions.daybreak.ui.timetable
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.indication
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import com.bdersolutions.daybreak.ui.components.hapticClick
+import com.bdersolutions.daybreak.ui.components.SheetOpenHaptic
 import com.bdersolutions.daybreak.ui.components.localizedDate
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -470,6 +478,7 @@ fun TimetableScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.share_as_text)) },
                                     onClick = {
+                                        haptics.perform(HapticEvent.TAP)
                                         showShareMenu = false
                                         shareTimetable(false)
                                     },
@@ -477,6 +486,7 @@ fun TimetableScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.share_as_image)) },
                                     onClick = {
+                                        haptics.perform(HapticEvent.TAP)
                                         showShareMenu = false
                                         if (sharePictureAllowed) shareTimetable(true) else plansLauncher.show(Entitlement.SHARE_PICTURE)
                                     },
@@ -545,6 +555,7 @@ fun TimetableScreen(
                     val todayScale by rememberPressScale(todayInteraction)
                     ExtendedFloatingActionButton(
                         onClick = {
+                            haptics.perform(HapticEvent.TAP)
                             scope.launch {
                                 pagerState.animateScrollToPage(
                                     if (mode == 0) todayDayPage else todayWeekPage,
@@ -811,8 +822,10 @@ private fun ViewModeItem(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = LocalIndication.current,
+                role = Role.Tab,
                 onClick = onClick,
-            ),
+            )
+            .semantics { this.selected = selected },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -887,11 +900,18 @@ private fun DayPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            // A week that is not loaded yet is never "free": it is loading, or it failed.
-            week == null && (status.isLoading || status.lastError == null) -> LoadingPane()
-            week == null && status.lastError != null -> ErrorPane(
-                message = status.lastError!!.toUserMessage(context),
+        // A week that is not loaded yet is never "free": it is loading, or it failed. The three states fade into each other.
+        val lastError = status.lastError
+        val pane = when {
+            week == null && (status.isLoading || lastError == null) -> 0
+            week == null -> 1
+            else -> 2
+        }
+        Crossfade(targetState = pane, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(), label = "weekPane") { current ->
+        when (current) {
+            0 -> LoadingPane()
+            1 -> ErrorPane(
+                message = (lastError ?: status.lastError)?.toUserMessage(context).orEmpty(),
                 isRefreshing = status.isLoading,
                 onRetry = onRetry,
             )
@@ -904,13 +924,7 @@ private fun DayPage(
                     periodStartsFor(week?.lessons.orEmpty())
                 }
                 Column(modifier = Modifier.fillMaxSize()) {
-                    if (status.lastError != null) {
-                        OfflineBanner(
-                            status = status,
-                            modifier = Modifier.padding(horizontal = 18.dp),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
+                    AnimatedOfflineBanner(status)
                     HapticPullToRefreshBox(
                         isRefreshing = status.isLoading,
                         onRefresh = onRetry,
@@ -965,6 +979,7 @@ private fun DayPage(
                     }
                 }
             }
+        }
         }
         overflowShown?.let { overflow ->
             OverflowSheet(
@@ -1128,12 +1143,19 @@ private fun DayChip(
     )
     val interactionSource = remember { MutableInteractionSource() }
     val pressScale by rememberPressScale(interactionSource)
+    val spokenDate = remember(date, locale) { localizedDate("EEEEMMMMd", locale).format(date) }
     Column(
+        // The whole cell (60 dp tall, a fifth of the width) is the touch target; only the circle shows the press.
         modifier = modifier
             .height(60.dp)
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
+            }
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Tab, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = spokenDate
+                this.selected = selected
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -1163,11 +1185,7 @@ private fun DayChip(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = LocalIndication.current,
-                    onClick = onClick,
-                ),
+                .indication(interactionSource, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
             Surface(
@@ -1438,7 +1456,7 @@ private fun FreeGapBands(
                     .offset(y = top)
                     .fillMaxWidth()
                     .height(height)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f)),
             ) {
                 if (minutesBetween(gap.start, gap.end) >= 25) {
@@ -1706,23 +1724,24 @@ private fun WeekPage(
     val combined = display.concurrent == ConcurrentLessons.COMBINED
 
     Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            // A week that is not loaded yet is never "free": it is loading, or it failed.
-            week == null && (status.isLoading || status.lastError == null) -> LoadingPane()
-            week == null && status.lastError != null -> ErrorPane(
-                message = status.lastError!!.toUserMessage(context),
+        // A week that is not loaded yet is never "free": it is loading, or it failed. The three states fade into each other.
+        val lastError = status.lastError
+        val pane = when {
+            week == null && (status.isLoading || lastError == null) -> 0
+            week == null -> 1
+            else -> 2
+        }
+        Crossfade(targetState = pane, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(), label = "weekPane") { current ->
+        when (current) {
+            0 -> LoadingPane()
+            1 -> ErrorPane(
+                message = (lastError ?: status.lastError)?.toUserMessage(context).orEmpty(),
                 isRefreshing = status.isLoading,
                 onRetry = onRetry,
             )
             else -> {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    if (status.lastError != null) {
-                        OfflineBanner(
-                            status = status,
-                            modifier = Modifier.padding(horizontal = 18.dp),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
+                    AnimatedOfflineBanner(status)
                     if (allLessons.isEmpty()) {
                         HapticPullToRefreshBox(
                             isRefreshing = status.isLoading,
@@ -1814,6 +1833,7 @@ private fun WeekPage(
                     }
                 }
             }
+        }
         }
         overflowShown?.let { overflow ->
             OverflowSheet(
@@ -2136,6 +2156,7 @@ private fun OverflowSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    SheetOpenHaptic()
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -2184,7 +2205,7 @@ private fun OverflowRow(block: TimelineBlock, onClick: () -> Unit) {
     }
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.small,
         color = tone.container,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
@@ -2263,7 +2284,7 @@ private fun WeekLessonBlock(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(9.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = look.fill,
         contentColor = look.content,
         border = border,
@@ -2330,6 +2351,23 @@ private fun WeekLessonBlock(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The offline banner slides in and out with the error, and keeps its text while it leaves. */
+@Composable
+private fun AnimatedOfflineBanner(status: TimetableSyncStatus) {
+    var shown by remember { mutableStateOf(status) }
+    if (status.lastError != null) shown = status
+    AnimatedVisibility(
+        visible = status.lastError != null,
+        enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+    ) {
+        Column {
+            OfflineBanner(status = shown, modifier = Modifier.padding(horizontal = 18.dp))
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -2432,7 +2470,7 @@ private fun ErrorPane(message: String, isRefreshing: Boolean, onRetry: () -> Uni
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(14.dp))
-            androidx.compose.material3.Button(onClick = onRetry) {
+            com.bdersolutions.daybreak.ui.components.Button(onClick = hapticClick(onClick = onRetry)) {
                 Text(stringResource(R.string.action_retry))
             }
         }
@@ -2462,6 +2500,12 @@ private fun ScrollableCentered(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun rememberNow(): LocalDateTime {
     var now by remember { androidx.compose.runtime.mutableStateOf(LocalDateTime.now()) }
+    // Only ticks while the screen is on top, and reads the clock again at once when the app comes back: the timer
+    // does not run in the background, so after a long pause the line and the status would show the old time.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        now = LocalDateTime.now()
+        onPauseOrDispose { }
+    }
     LaunchedEffect(Unit) {
         while (true) {
             kotlinx.coroutines.delay(30_000)
@@ -3061,6 +3105,7 @@ private fun HolidaySheet(holiday: UntisHoliday, onDismiss: () -> Unit) {
             short.format(holiday.start) + " – " + short.format(holiday.end)
         }
     }
+    SheetOpenHaptic()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

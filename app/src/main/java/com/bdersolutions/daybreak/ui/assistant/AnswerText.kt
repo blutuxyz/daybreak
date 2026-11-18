@@ -129,7 +129,7 @@ internal fun AnswerText(blocks: List<Block>, streaming: Boolean, modifier: Modif
 private fun AnswerTable(table: Block.Table, spans: InlineStyles) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyMedium
-    Surface(shape = RoundedCornerShape(10.dp), color = colors.surfaceContainer) {
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = colors.surfaceContainer) {
         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
             table.header.indices.forEach { column ->
                 Column {

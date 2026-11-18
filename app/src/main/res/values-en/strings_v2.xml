@@ -94,6 +94,8 @@
     <string name="v2_account_webuntis_empty">No WebUntis account connected yet.</string>
     <string name="v2_account_webuntis_this">Connected from this phone</string>
     <string name="v2_account_unbind">Disconnect</string>
+    <string name="v2_account_unbind_title">Disconnect?</string>
+    <string name="v2_account_unbind_body">“%1$s” will be disconnected from your Daybreak account. You can connect it again later while a slot is free.</string>
     <string name="v2_account_bind">Connect this WebUntis account</string>
     <string name="v2_account_webuntis_full">All three places are taken</string>
     <string name="v2_account_bind_title">Connect WebUntis account</string>

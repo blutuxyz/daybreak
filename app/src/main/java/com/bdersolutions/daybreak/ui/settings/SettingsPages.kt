@@ -291,12 +291,8 @@ fun AppearanceScreen(
                     title = stringResource(R.string.settings_amoled),
                     subtitle = stringResource(R.string.settings_amoled_desc),
                     onClick = { viewModel.setAmoledBlack(!settings.amoledBlack) },
-                    trailing = {
-                        SpringSwitch(
-                            checked = settings.amoledBlack,
-                            onCheckedChange = viewModel::setAmoledBlack,
-                        )
-                    },
+                    checked = settings.amoledBlack,
+                    onCheckedChange = viewModel::setAmoledBlack,
                 )
                 }
 
@@ -306,12 +302,8 @@ fun AppearanceScreen(
                         icon = Icons.Outlined.Palette,
                         title = stringResource(R.string.settings_dynamic_color),
                         subtitle = stringResource(R.string.settings_dynamic_color_desc),
-                        trailing = {
-                            SpringSwitch(
-                                checked = settings.dynamicColor,
-                                onCheckedChange = viewModel::setDynamicColor,
-                            )
-                        },
+                        checked = settings.dynamicColor,
+                        onCheckedChange = viewModel::setDynamicColor,
                     )
                 }
 
@@ -406,24 +398,16 @@ fun TimetableSettingsScreen(
                     icon = Icons.Outlined.Schedule,
                     title = stringResource(R.string.settings_now_next),
                     subtitle = stringResource(R.string.settings_now_next_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = settings.showNowNext,
-                            onCheckedChange = viewModel::setShowNowNext,
-                        )
-                    },
+                    checked = settings.showNowNext,
+                    onCheckedChange = viewModel::setShowNowNext,
                 )
                 AppearanceDivider()
                 SettingsRow(
                     icon = Icons.Outlined.SkipNext,
                     title = stringResource(R.string.settings_next_week),
                     subtitle = stringResource(R.string.settings_next_week_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = display.autoNextWeek,
-                            onCheckedChange = { value -> viewModel.updateDisplay { it.copy(autoNextWeek = value) } },
-                        )
-                    },
+                    checked = display.autoNextWeek,
+                    onCheckedChange = { value -> viewModel.updateDisplay { it.copy(autoNextWeek = value) } },
                 )
                 AppearanceDivider()
                 AppearanceOption(
@@ -476,6 +460,7 @@ fun TimetableSettingsScreen(
                 ) {
                     PercentSlider(
                         value = display.dayScale,
+                        label = stringResource(R.string.settings_day_scale),
                         range = TimetableDisplay.MIN_SCALE..TimetableDisplay.MAX_SCALE,
                         step = TimetableDisplay.SCALE_STEP,
                         onValueChange = { value -> viewModel.updateDisplay { it.copy(dayScale = value) } },
@@ -488,6 +473,7 @@ fun TimetableSettingsScreen(
                 ) {
                     PercentSlider(
                         value = display.weekScale,
+                        label = stringResource(R.string.settings_week_scale),
                         range = TimetableDisplay.MIN_SCALE..TimetableDisplay.MAX_SCALE,
                         step = TimetableDisplay.SCALE_STEP,
                         enabled = !display.weekFitsScreen,
@@ -499,12 +485,8 @@ fun TimetableSettingsScreen(
                     icon = Icons.Outlined.FitScreen,
                     title = stringResource(R.string.settings_week_fits),
                     subtitle = stringResource(R.string.settings_week_fits_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = display.weekFitsScreen,
-                            onCheckedChange = { value -> viewModel.updateDisplay { it.copy(weekFitsScreen = value) } },
-                        )
-                    },
+                    checked = display.weekFitsScreen,
+                    onCheckedChange = { value -> viewModel.updateDisplay { it.copy(weekFitsScreen = value) } },
                 )
                 Text(
                     text = stringResource(R.string.settings_pinch_hint),
@@ -563,24 +545,16 @@ fun TimetableSettingsScreen(
                     icon = Icons.Outlined.EventBusy,
                     title = stringResource(R.string.settings_show_cancelled),
                     subtitle = stringResource(R.string.settings_show_cancelled_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = display.showCancelled,
-                            onCheckedChange = { value -> viewModel.updateDisplay { it.copy(showCancelled = value) } },
-                        )
-                    },
+                    checked = display.showCancelled,
+                    onCheckedChange = { value -> viewModel.updateDisplay { it.copy(showCancelled = value) } },
                 )
                 AppearanceDivider()
                 SettingsRow(
                     icon = Icons.Outlined.FreeBreakfast,
                     title = stringResource(R.string.settings_free_bands),
                     subtitle = stringResource(R.string.settings_free_bands_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = display.showFreeBands,
-                            onCheckedChange = { value -> viewModel.updateDisplay { it.copy(showFreeBands = value) } },
-                        )
-                    },
+                    checked = display.showFreeBands,
+                    onCheckedChange = { value -> viewModel.updateDisplay { it.copy(showFreeBands = value) } },
                 )
             }
         }
@@ -665,12 +639,8 @@ fun SyncScreen(
                     icon = Icons.Outlined.CloudSync,
                     title = stringResource(R.string.settings_sync_enabled),
                     subtitle = stringResource(R.string.settings_sync_enabled_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = settings.syncEnabled,
-                            onCheckedChange = viewModel::setSyncEnabled,
-                        )
-                    },
+                    checked = settings.syncEnabled,
+                    onCheckedChange = viewModel::setSyncEnabled,
                 )
                 AnimatedVisibility(
                     visible = settings.syncEnabled,
@@ -765,40 +735,33 @@ fun NotificationsScreen(
                     icon = Icons.Outlined.Notifications,
                     title = stringResource(R.string.settings_notifications_enabled),
                     subtitle = stringResource(R.string.settings_notifications_desc),
-                    trailing = {
-                        SpringSwitch(
-                            checked = settings.notificationsEnabled,
-                            onCheckedChange = { enabled ->
-                                if (enabled && Build.VERSION.SDK_INT >= 33 &&
-                                    ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.POST_NOTIFICATIONS,
-                                    ) != PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    viewModel.setNotificationsEnabled(enabled)
-                                }
-                            },
-                        )
+                    checked = settings.notificationsEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS,
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            viewModel.setNotificationsEnabled(enabled)
+                        }
                     },
                 )
             }
         }
         // The reminders need the master switch above: with notifications off they could not be shown.
         if (settings.notificationsEnabled) {
-            item {
+            item(key = "reminders") {
+                Box(Modifier.animateItem()) {
                 SettingsGroup {
                     SettingsRow(
                         icon = Icons.Outlined.WbSunny,
                         title = stringResource(R.string.settings_morning_summary),
                         subtitle = stringResource(R.string.settings_morning_summary_desc),
-                        trailing = {
-                            SpringSwitch(
-                                checked = settings.morningSummaryEnabled,
-                                onCheckedChange = viewModel::setMorningSummaryEnabled,
-                            )
-                        },
+                        checked = settings.morningSummaryEnabled,
+                        onCheckedChange = viewModel::setMorningSummaryEnabled,
                     )
                     AnimatedVisibility(visible = settings.morningSummaryEnabled) {
                         Column {
@@ -828,12 +791,8 @@ fun NotificationsScreen(
                         icon = Icons.Outlined.Checklist,
                         title = stringResource(R.string.settings_exam_reminders),
                         subtitle = stringResource(R.string.settings_exam_reminders_desc),
-                        trailing = {
-                            SpringSwitch(
-                                checked = settings.examRemindersEnabled,
-                                onCheckedChange = viewModel::setExamRemindersEnabled,
-                            )
-                        },
+                        checked = settings.examRemindersEnabled,
+                        onCheckedChange = viewModel::setExamRemindersEnabled,
                     )
                     AnimatedVisibility(visible = settings.examRemindersEnabled) {
                         Column {
@@ -847,6 +806,7 @@ fun NotificationsScreen(
                     }
                 }
             }
+}
         }
     }
 }

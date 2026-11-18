@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.theme
 
+import androidx.compose.ui.graphics.toArgb
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -288,6 +289,9 @@ fun DaybreakTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
+            // The window behind the app follows the in-app theme (also AMOLED black), not only the system one, so a
+            // light window never shows through during a transition or a rotation of a dark app.
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colorScheme.background.toArgb()))
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
             WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
         }

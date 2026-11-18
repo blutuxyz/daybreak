@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.assistant
 
+import com.bdersolutions.daybreak.ui.components.hapticClick
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -116,7 +117,7 @@ internal fun CopyButton(text: String, modifier: Modifier = Modifier, iconSize: D
         }
     }
     IconButton(
-        onClick = {
+        onClick = hapticClick {
             copyToClipboard(context, text)
             copied = true
         },
@@ -283,7 +284,7 @@ internal fun CodeBlock(language: String, code: String) {
     val defaultTitle = stringResource(R.string.assistant_website_default_title)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = colors.surfaceContainerHighest,
     ) {
         Column {
