@@ -119,6 +119,9 @@ class AppContainer(context: Context) {
     /** True while the full-screen "new version" page is up, so other pop-ups wait for it. */
     val updatePageVisible = kotlinx.coroutines.flow.MutableStateFlow(false)
 
+    /** A message sheet from the server is open: the trial offer and the Dawn page wait instead of stacking on it. */
+    val noticeSheetVisible = kotlinx.coroutines.flow.MutableStateFlow(false)
+
     /** What the plan allows right now, for the whole app. Read with `access.value.allows(Entitlement.X)`. */
     val access: StateFlow<Access> = accountManager.snapshot
         .map { if (accountAvailable) it.access else Access(Plan.PRO) }

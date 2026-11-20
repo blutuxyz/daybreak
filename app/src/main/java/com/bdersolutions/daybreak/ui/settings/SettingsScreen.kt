@@ -290,12 +290,8 @@ fun SettingsScreen(
                 )
             }
             // The thank-you offer for old Ko-fi supporters stays pinned here for two weeks after the popup was dismissed.
-            item(key = "trialBanner") {
-                AnimatedVisibility(
-                    visible = showTrialBanner,
-                    enter = fadeIn() + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut() + shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                ) {
+            if (showTrialBanner) item(key = "trialBanner") {
+                Box(Modifier.animateItem()) {
                     TrialBanner(busy = trialBusy, error = trialError, onAccept = onAcceptTrial, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }

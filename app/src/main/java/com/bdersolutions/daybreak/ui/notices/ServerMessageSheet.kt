@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.notices
 
+import androidx.compose.runtime.DisposableEffect
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -90,7 +91,7 @@ import kotlinx.coroutines.withContext
  * APK), are not shown.
  */
 @Composable
-fun ServerMessageSheet(notices: ServerNotices) {
+fun ServerMessageSheet(notices: ServerNotices, onVisibleChange: (Boolean) -> Unit = {}) {
     val status by notices.status.collectAsStateWithLifecycle()
     val dismissed by notices.dismissed.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -98,7 +99,11 @@ fun ServerMessageSheet(notices: ServerNotices) {
     val pending = remember(status, dismissed) {
         MessageFilter.pending(status?.messages.orEmpty(), dismissed, System.currentTimeMillis(), audience)
     }
-    val message = pending.firstOrNull() ?: return
+    val message = pending.firstOrNull()
+    // Other popups wait while a message is up.
+    LaunchedEffect(message != null) { onVisibleChange(message != null) }
+    DisposableEffect(Unit) { onDispose { onVisibleChange(false) } }
+    if (message == null) return
     // A new message starts its own sheet (and its own entrance).
     key(message.id) { MessageSheetContent(message = message, notices = notices) }
 }

@@ -149,14 +149,9 @@ fun UpdatesScreen(
                 )
             }
         }
-        item(key = "interval") {
-            AnimatedVisibility(
-                visible = settings.autoCheckUpdates,
-                enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-                exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()) +
-                    fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-            ) {
+        // Only present while auto-check is on: a hidden item would still cost a gap in the list.
+        if (settings.autoCheckUpdates) item(key = "interval") {
+            Box(Modifier.animateItem()) {
                 SettingsGroup {
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

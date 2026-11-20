@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.debug
 
+import com.bdersolutions.daybreak.ui.settings.SettingsPageScaffold
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.bdersolutions.daybreak.ui.components.hapticClick
 import com.bdersolutions.daybreak.data.haptics.HapticEvent
@@ -84,95 +85,72 @@ fun DebugScreen(
     val scope = rememberCoroutineScope()
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
+    SettingsPageScaffold(
+        title = context.getString(R.string.debug_title),
+        onBack = onBack,
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text(context.getString(R.string.debug_title)) },
-                navigationIcon = {
-                    IconButton(onClick = hapticClick(HapticEvent.BACK, onBack)) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = context.getString(R.string.action_back),
-                        )
-                    }
-                },
-                actions = {
-                    if (entries.isNotEmpty()) {
-                        IconButton(onClick = hapticClick { showClearDialog = true }) {
-                            Icon(
-                                Icons.Outlined.DeleteOutline,
-                                contentDescription = context.getString(R.string.debug_clear),
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
+        actions = {
+            if (entries.isNotEmpty()) {
+                IconButton(onClick = hapticClick { showClearDialog = true }) {
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = context.getString(R.string.debug_clear),
+                    )
+                }
+            }
         },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    ) {
+        item {
+            ProbeCard(
+                state = probe,
+                onRun = viewModel::runProbe,
+            )
+        }
+        if (entries.isEmpty()) {
             item {
-                ProbeCard(
-                    state = probe,
-                    onRun = viewModel::runProbe,
+                EmptyDebug(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
                 )
             }
-            if (entries.isEmpty()) {
-                item {
-                    EmptyDebug(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
-                }
-            } else {
-                item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
+        } else {
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            Icon(
-                                Icons.Outlined.Info,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                            )
-                            Spacer(Modifier.size(8.dp))
-                            Text(
-                                text = context.getString(R.string.debug_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            )
-                        }
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            text = context.getString(R.string.debug_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
                     }
                 }
-                items(entries, key = { it.id }) { entry ->
-                    RawLogCard(
-                        entry = entry,
-                        onCopy = {
-                            copyToClipboard(context, entry)
-                            scope.launch {
-                                snackbarHostState.showSnackbar(context.getString(R.string.debug_copied))
-                            }
-                        },
-                    )
-                }
+            }
+            items(entries, key = { it.id }) { entry ->
+                RawLogCard(
+                    entry = entry,
+                    onCopy = {
+                        copyToClipboard(context, entry)
+                        scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.debug_copied))
+                        }
+                    },
+                )
             }
         }
     }

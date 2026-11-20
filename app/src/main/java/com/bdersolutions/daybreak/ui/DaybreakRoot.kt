@@ -323,7 +323,7 @@ fun DaybreakApp(
             }
             // A message waits while the "new version" page is up, so the two never cover each other.
             val updateShowing by container.updatePageVisible.collectAsStateWithLifecycle()
-            if (stage == AppStage.APP && remote.messages && !updateShowing) ServerMessageSheet(notices = container.serverNotices)
+            if (stage == AppStage.APP && remote.messages && !updateShowing) ServerMessageSheet(notices = container.serverNotices, onVisibleChange = { container.noticeSheetVisible.value = it })
             // "A new version is available. Download it?" over the whole app, on every launch and every check.
             val updatePageEnabled = stage == AppStage.APP && remote.updates
             UpdateAvailableHost(
@@ -418,6 +418,7 @@ private fun LoggedInContent(
 
     // The full-screen "new version" page is on top while it shows; the pop-ups below wait for it.
     val updatePageVisible by container.updatePageVisible.collectAsStateWithLifecycle()
+    val noticeShowing by container.noticeSheetVisible.collectAsStateWithLifecycle()
 
     // The Daybreak account: the plan (what is locked), the plans sheet, and the thank-you offer for people
     // who paid through Ko-fi before 2.0 (three months of Pro).
@@ -466,8 +467,8 @@ private fun LoggedInContent(
 
     // The thank-you popup comes up once, when nothing else is covering the app (and not under the Dawn page).
     val dawnPageUp = showDawnIntro && assistantShown
-    LaunchedEffect(trialPrompt, dawnPageUp, updatePageVisible) {
-        if (trialPrompt == TrialOfferPolicy.Prompt.POPUP && !dawnPageUp && !updatePageVisible && !trialSheetOpen) {
+    LaunchedEffect(trialPrompt, dawnPageUp, updatePageVisible, noticeShowing) {
+        if (trialPrompt == TrialOfferPolicy.Prompt.POPUP && !dawnPageUp && !updatePageVisible && !noticeShowing && !trialSheetOpen) {
             delay(1_500)
             trialSheetOpen = true
         }
@@ -691,7 +692,7 @@ private fun LoggedInContent(
             )
         }
 
-        if (trialSheetOpen && !updatePageVisible) {
+        if (trialSheetOpen && !updatePageVisible && !noticeShowing) {
             TrialOfferSheet(
                 busy = accountFlow.busy,
                 error = accountFlow.error,
@@ -701,7 +702,7 @@ private fun LoggedInContent(
             )
         }
 
-        if (showDawnIntro && assistantShown && !updatePageVisible) {
+        if (showDawnIntro && assistantShown && !updatePageVisible && !noticeShowing) {
             DawnIntroOverlay(
                 onTry = {
                     container.dawnIntroStore.markShown()

@@ -344,7 +344,7 @@ private fun PageDots(
             // The touch target is larger than the dot.
             Box(
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(width = 28.dp, height = 48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = hapticClick(HapticEvent.SELECT) { onSelect(index) }),
                 contentAlignment = Alignment.Center,
@@ -1117,7 +1117,7 @@ private fun CategoryRowContent(
     ) {
         if (canReorder) {
             Box(
-                modifier = dragHandle.size(40.dp),
+                modifier = dragHandle.size(48.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

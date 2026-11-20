@@ -416,7 +416,7 @@ private fun Swatch(
     )
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .border(3.dp, ring, CircleShape)
             .padding(4.dp)
             .background(color, CircleShape)

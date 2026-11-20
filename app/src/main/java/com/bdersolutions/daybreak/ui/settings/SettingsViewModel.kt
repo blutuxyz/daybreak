@@ -86,6 +86,7 @@ class SettingsViewModel(
     private val reminderScheduler: ReminderScheduler,
     private val reminderNotifier: ReminderNotificationManager,
     private val serverNotices: ServerNotices,
+    private val updateNotifier: com.bdersolutions.daybreak.data.update.UpdateNotificationManager,
     /** `cache/shared/`: what the app handed to other apps (timetable picture, calendar file, presentations). */
     private val sharedCacheDir: java.io.File,
 ) : ViewModel() {
@@ -202,6 +203,9 @@ class SettingsViewModel(
     fun setLanguage(language: AppLanguage) {
         settingsRepository.setLanguage(language)
         lessonNotificationManager.ensureChannel()
+        // Every channel carries its name in the language of the app, so the reminder and update channels follow too.
+        reminderNotifier.ensureChannels()
+        updateNotifier.ensureChannel()
         AppCompatDelegate.setApplicationLocales(
             LocaleListCompat.forLanguageTags(Locale.forLanguageTag(language.tag).toLanguageTag()),
         )
@@ -396,6 +400,7 @@ class SettingsViewModel(
                 reminderScheduler = container.reminderScheduler,
                 reminderNotifier = container.reminderNotifier,
                 serverNotices = container.serverNotices,
+                updateNotifier = container.updateNotificationManager,
                 sharedCacheDir = container.sharedCacheDir,
             ) as T
         }

@@ -1,5 +1,6 @@
 package com.bdersolutions.daybreak.ui.settings
 
+import androidx.compose.foundation.layout.Box
 import com.bdersolutions.daybreak.ui.components.OutlinedButton
 import com.bdersolutions.daybreak.ui.components.IconButton
 import com.bdersolutions.daybreak.ui.components.Surface
@@ -120,8 +121,8 @@ fun HapticsScreen(
 
         if (!haptics.enabled) return@SettingsPageScaffold
 
-        item(key = "presets_label") { SectionLabel(stringResource(R.string.haptics_presets)) }
-        item(key = "presets") {
+        item(key = "presets_label") { Box(Modifier.animateItem()) { SectionLabel(stringResource(R.string.haptics_presets))  }}
+        item(key = "presets") { Box(Modifier.animateItem()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 (HapticPreset.entries - HapticPreset.CUSTOM).forEach { preset ->
                     SelectionRow(
@@ -144,10 +145,10 @@ fun HapticsScreen(
                     )
                 }
             }
-        }
+         }}
 
-        item(key = "feel_label") { SectionLabel(stringResource(R.string.haptics_feel)) }
-        item(key = "feel") {
+        item(key = "feel_label") { Box(Modifier.animateItem()) { SectionLabel(stringResource(R.string.haptics_feel))  }}
+        item(key = "feel") { Box(Modifier.animateItem()) {
             SettingsGroup {
                 AppearanceOption(
                     icon = Icons.Outlined.Bolt,
@@ -226,11 +227,11 @@ fun HapticsScreen(
                     },
                 )
             }
-        }
+         }}
 
-        item(key = "areas_label") { SectionLabel(stringResource(R.string.haptics_categories)) }
+        item(key = "areas_label") { Box(Modifier.animateItem()) { SectionLabel(stringResource(R.string.haptics_categories))  }}
         HapticCategory.entries.forEach { category ->
-            item(key = "category_${category.name}") {
+            item(key = "category_${category.name}") { Box(Modifier.animateItem()) {
                 HapticCategoryCard(
                     category = category,
                     settings = haptics,
@@ -240,10 +241,10 @@ fun HapticsScreen(
                     },
                     viewModel = viewModel,
                 )
-            }
+             }}
         }
 
-        item(key = "reset") {
+        item(key = "reset") { Box(Modifier.animateItem()) {
             OutlinedButton(
                 onClick = {
                     viewModel.applyHapticPreset(HapticPreset.PREMIUM)
@@ -255,7 +256,7 @@ fun HapticsScreen(
             ) {
                 Text(stringResource(R.string.haptics_reset, hapticPresetLabel(HapticPreset.PREMIUM)))
             }
-        }
+         }}
     }
 }
 

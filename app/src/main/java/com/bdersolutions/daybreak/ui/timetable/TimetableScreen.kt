@@ -2070,30 +2070,17 @@ private fun BoxScope.OverflowChips(
         val y = maxOf(top, top + pxPerMinute * span - chipHeight - 4.dp)
         val count = overflow.hidden.size
         val description = stringResource(R.string.timetable_overflow_description, count)
-        Surface(
+        OverflowChipButton(
+            text = "+$count",
+            description = description,
+            chipWidth = chipWidth,
+            chipHeight = chipHeight,
+            fontSize = if (chipHeight > 22.dp) 13.sp else 11.sp,
             onClick = { onClick(overflow) },
-            shape = CircleShape,
-            // Neutral and outlined, so it reads as "more lessons here" and not as a selected item.
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = (-4).dp, y = y)
-                .size(width = chipWidth, height = chipHeight)
-                .semantics { contentDescription = description },
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Text(
-                    text = "+$count",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = if (chipHeight > 22.dp) 13.sp else 11.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    maxLines = 1,
-                )
-            }
-        }
+            modifier = Modifier.align(Alignment.TopEnd),
+            x = (-4).dp,
+            y = y,
+        )
     }
 }
 
@@ -2122,27 +2109,65 @@ private fun BoxScope.ColumnOverflowChip(
     }
     val count = combined.hidden.size
     val description = stringResource(R.string.timetable_overflow_description, count)
-    Surface(
+    OverflowChipButton(
+        text = "+$count",
+        description = description,
+        chipWidth = chipWidth,
+        chipHeight = chipHeight,
+        fontSize = 11.sp,
         onClick = { onClick(combined) },
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .align(Alignment.TopCenter)
-            .offset(y = 3.dp)
-            .size(width = chipWidth, height = chipHeight)
+        modifier = Modifier.align(Alignment.TopCenter),
+        x = 0.dp,
+        y = 3.dp,
+    )
+}
+
+/**
+ * The look of a "+N" chip with a touch target of at least 48 dp: the chip is drawn at its small size in the
+ * middle of a larger invisible box that takes the tap, offset so the chip stays exactly where it was.
+ */
+@Composable
+private fun OverflowChipButton(
+    text: String,
+    description: String,
+    chipWidth: Dp,
+    chipHeight: Dp,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    x: Dp,
+    y: Dp,
+) {
+    val haptics = LocalHaptics.current
+    val boxWidth = maxOf(chipWidth, 48.dp)
+    val boxHeight = maxOf(chipHeight, 48.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .offset(x = x + (boxWidth - chipWidth) / 2, y = y - (boxHeight - chipHeight) / 2)
+            .size(width = boxWidth, height = boxHeight)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = {
+                haptics.perform(HapticEvent.TAP)
+                onClick()
+            })
             .semantics { contentDescription = description },
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = "+$count",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                maxLines = 1,
-            )
+        Surface(
+            shape = CircleShape,
+            // Neutral and outlined, so it reads as "more lessons here" and not as a selected item.
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.size(width = chipWidth, height = chipHeight),
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = fontSize, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
